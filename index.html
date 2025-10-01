@@ -1,0 +1,3230 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>ZAIN.NET Crypto Futures – Enhanced Golden Pattern Analyzer v6</title>
+
+<!-- Lightweight Charts -->
+<script src="https://unpkg.com/lightweight-charts@4.1.1/dist/lightweight-charts.standalone.production.js"></script>
+
+<style>
+:root{
+  --bg:#071024; --card:#0f1724; --muted:#9fb0c8; --text:#e6f2ff;
+  --accent:#22c55e; --danger:#ff6b6b; --glass:#0b1424;
+  --primary:#3b82f6; --warning:#f59e0b; --golden:#ffd700;
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{
+  margin:0; background:var(--bg); color:var(--text);
+  font-family:Inter,Segoe UI,Roboto,Helvetica,Arial,system-ui; 
+  -webkit-font-smoothing:antialiased;
+}
+.wrap{max-width:1400px;margin:14px auto;padding:12px}
+header{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:12px}
+h1{font-size:20px;margin:0;font-weight:600}
+.controls{display:grid;grid-template-columns:repeat(12,1fr);gap:8px;width:100%}
+.c{grid-column:auto/span 3}
+@media(max-width:900px){.c{grid-column:auto/span 6}}
+@media(max-width:600px){.c{grid-column:auto/span 12}}
+input,select,button,textarea{
+  width:100%;padding:8px;border-radius:8px;border:1px solid #21324a;
+  background:#071822;color:var(--text);font-size:14px;
+}
+button{cursor:pointer;transition:all 0.2s ease}
+button:hover{opacity:0.9;transform:translateY(-1px)}
+button.primary{
+  background:linear-gradient(180deg,var(--primary),#2563eb);
+  border:none;color:#fff;font-weight:500;
+}
+button.danger{background:linear-gradient(180deg,var(--danger),#dc2626);border:none;color:#fff}
+.grid{display:grid;grid-template-columns:1fr 450px;gap:12px}
+@media(max-width:1100px){.grid{grid-template-columns:1fr}}
+.card{
+  background:var(--card);border-radius:12px;padding:16px;
+  border:1px solid #122033;box-shadow:0 4px 6px rgba(0,0,0,0.1);
+}
+.card h3{margin:0 0 12px 0;font-size:16px;font-weight:600}
+#chart{height:400px;border-radius:8px;overflow:hidden}
+#indicatorChart{height:140px;margin-top:8px;border-radius:8px;overflow:hidden}
+.list{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:12px;margin-top:12px}
+.coin{
+  padding:12px;border-radius:10px;border:1px solid #17283a;
+  background:linear-gradient(180deg,#071422,#081826);
+  display:flex;flex-direction:column;gap:8px;
+  transition:all 0.2s ease;
+}
+.coin:hover{
+  outline:1px solid #1f324a;cursor:pointer;
+  transform:translateY(-2px);box-shadow:0 4px 12px rgba(0,0,0,0.2);
+}
+.coin.golden{
+  border:2px solid var(--golden);
+  box-shadow:0 0 20px rgba(255,215,0,0.4);
+  background:linear-gradient(180deg,#1a1506,#1f1a08);
+}
+.coin.ultra-golden{
+  border:3px solid var(--golden);
+  box-shadow:0 0 30px rgba(255,215,0,0.6);
+  background:linear-gradient(180deg,#2a2006,#2f2508);
+  animation:goldenPulse 2s infinite;
+}
+@keyframes goldenPulse{0%{box-shadow:0 0 30px rgba(255,215,0,0.6)}50%{box-shadow:0 0 40px rgba(255,215,0,0.8)}100%{box-shadow:0 0 30px rgba(255,215,0,0.6)}}
+.pill{
+  display:inline-block;padding:4px 8px;border-radius:999px;
+  font-size:12px;font-weight:500;
+}
+.pill.long{background:#063;color:#bfffe0}
+.pill.short{background:#600;color:#ffdede}
+.pill.neutral{background:#30343a;color:#cbd5e1}
+.pill.golden{background:var(--golden);color:#000;font-weight:600}
+.pill.ultra-golden{
+  background:linear-gradient(45deg,var(--golden),#ffed4e);
+  color:#000;font-weight:700;text-shadow:0 0 2px rgba(0,0,0,0.5);
+}
+.muted{color:var(--muted);font-size:13px}
+.small{font-size:12px;color:#9fb0c8}
+.kpi{display:flex;gap:8px;flex-wrap:wrap}
+.kpi .box{
+  background:#071826;padding:8px 12px;border-radius:8px;
+  border:1px solid #123045;font-weight:500;
+}
+.history{
+  max-height:240px;overflow:auto;font-size:13px;
+  white-space:pre-wrap;background:#050f1a;padding:8px;
+  border-radius:6px;
+}
+.footer{
+  margin-top:20px;color:var(--muted);font-size:13px;
+  text-align:center;padding:12px;
+}
+.button-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.toggle-box{
+  display:flex;gap:8px;flex-wrap:wrap;font-size:12px;
+  align-items:center;
+}
+.toggle-box label{display:flex;align-items:center;gap:4px;cursor:pointer}
+.badge{
+  display:inline-block;padding:2px 6px;border-radius:6px;
+  background:#0a1a2e;border:1px solid #123045;
+  font-size:11px;color:#9fb0c8;
+}
+.keterangan-inline{
+  margin-top:8px;padding:12px;border-radius:8px;
+  background:#071826;border:1px solid #123045;
+}
+.copy-btn{
+  margin-left:8px;padding:6px 10px;border-radius:6px;
+  background:var(--primary);border:none;color:#fff;
+  cursor:pointer;font-size:12px;
+}
+.hr{height:1px;background:#0d1c32;margin:8px 0}
+.exchange-badge{
+  font-size:11px;padding:3px 6px;border-radius:6px;
+  background:#0b2a3f;color:#9fd1ff;margin-left:6px;
+}
+.mm-table{width:100%;border-collapse:collapse;margin-top:8px}
+.mm-table th,.mm-table td{
+  border:1px solid #16304a;padding:8px;font-size:12px;text-align:center;
+}
+.mm-table th{background:#0b1b30;font-weight:600}
+#scrib{
+  display:block;white-space:pre-wrap;width:100%;height:120px;
+  padding:8px;background:#071826;color:var(--text);
+  border-radius:8px;border:1px solid #123045;margin-top:8px;
+  resize:vertical;
+}
+.risk-low{
+  background:#083f2a;color:#bfffe0;padding:4px 8px;
+  border-radius:6px;font-size:12px;font-weight:500;
+}
+.risk-med{
+  background:#553f07;color:#fff1c9;padding:4px 8px;
+  border-radius:6px;font-size:12px;font-weight:500;
+}
+.risk-high{
+  background:#3a0710;color:#ffdede;padding:4px 8px;
+  border-radius:6px;font-size:12px;font-weight:500;
+}
+.notify{
+  position:fixed;right:16px;bottom:16px;background:#0b1726;
+  padding:12px 16px;border-radius:8px;color:#fff;
+  box-shadow:0 8px 30px rgba(0,0,0,0.6);z-index:99999;
+  animation:slideIn 0.3s ease;
+}
+.notify.tp{border-left:6px solid var(--accent)}
+.notify.sl{border-left:6px solid var(--danger)}
+.notify.golden{border-left:6px solid var(--golden)}
+.notify.ultra-golden{
+  border-left:6px solid var(--golden);
+  background:linear-gradient(135deg,#1a1506,#2a2006);
+}
+@keyframes slideIn{from{transform:translateX(100%)}to{transform:translateX(0)}}
+#chartContainer{position:relative;transition:all .12s ease}
+#chartContainer.fullscreen{
+  position:fixed !important;top:0;left:0;width:100vw !important;
+  height:100vh !important;background:rgba(6,7,11,0.98);
+  z-index:99999;padding:18px;box-sizing:border-box;
+}
+#chartContainer.fullscreen #chart{
+  height:calc(100vh - 200px) !important;
+  width:calc(100vw - 40px) !important;
+}
+#fullscreenBtn,#closeFullscreenBtn{
+  position:absolute;top:10px;right:10px;z-index:10;
+  padding:6px 10px;border:none;border-radius:6px;
+  cursor:pointer;font-weight:600;font-size:12px;
+}
+#fullscreenBtn{background:var(--primary);color:#fff}
+#closeFullscreenBtn{background:var(--danger);color:#fff;display:none}
+.pie-card{padding:12px;width:240px;text-align:center}
+.pie-legend{
+  margin-top:8px;text-align:left;max-height:180px;
+  overflow:auto;font-size:13px;
+}
+#log{
+  max-height:280px;overflow:auto;white-space:pre-wrap;
+  font-size:12px;background:#071422;padding:8px;
+  border-radius:6px;color:var(--muted);font-family:monospace;
+}
+.status-indicator{
+  display:inline-block;width:8px;height:8px;
+  border-radius:50%;margin-right:6px;
+}
+.status-indicator.active{background:var(--accent);animation:pulse 2s infinite}
+.status-indicator.idle{background:var(--muted)}
+.status-indicator.error{background:var(--danger)}
+@keyframes pulse{0%{opacity:1}50%{opacity:0.5}100%{opacity:1}}
+.link{
+  color:var(--primary);cursor:pointer;text-decoration:underline;
+  font-size:12px;
+}
+.link:hover{color:#60a5fa}
+.signal-desc{font-size:11px;color:var(--muted)}
+.analysis{margin-top:6px;font-size:13px;color:#a7f3d0}
+.golden-indicator{
+  color:var(--golden);font-weight:600;
+  text-shadow:0 0 5px rgba(255,215,0,0.5);
+}
+.btc-bias{
+  padding:4px 8px;border-radius:6px;font-size:11px;font-weight:600;
+}
+.btc-bias.bullish{background:#063;color:#bfffe0}
+.btc-bias.bearish{background:#600;color:#ffdede}
+.btc-bias.neutral{background:#30343a;color:#cbd5e1}
+.pattern-badge{
+  background:#1a1a2e;color:#eee;padding:2px 6px;
+  border-radius:4px;font-size:10px;margin:2px;
+  display:inline-block;
+}
+.golden-pattern{
+  background:linear-gradient(45deg,var(--golden),#ffed4e);
+  color:#000;font-weight:600;
+}
+.ultra-golden-pattern{
+  background:linear-gradient(45deg,var(--golden),#ffed4e,#ff6b35);
+  color:#000;font-weight:700;
+  animation:shimmer 1.5s infinite;
+}
+@keyframes shimmer{0%{background-position:0% 50%}50%{background-position:100% 50%}100%{background-position:0% 50%}}
+.market-condition{
+  padding:6px 12px;border-radius:8px;font-size:12px;font-weight:600;
+  margin:4px 0;
+}
+.market-condition.trending{background:#063;color:#bfffe0}
+.market-condition.sideways{background:#553f07;color:#fff1c9}
+.market-condition.volatile{background:#3a0710;color:#ffdede}
+.adx-indicator{
+  display:inline-block;padding:3px 8px;border-radius:6px;
+  font-size:11px;font-weight:600;margin-left:8px;
+}
+.adx-strong{background:#22c55e;color:#000}
+.adx-moderate{background:#f59e0b;color:#000}
+.adx-weak{background:#6b7280;color:#fff}
+.golden-score{
+  background:linear-gradient(45deg,var(--golden),#ffed4e);
+  color:#000;padding:4px 8px;border-radius:6px;
+  font-weight:700;font-size:12px;
+}
+.confluence-meter{
+  display:flex;gap:2px;align-items:center;margin:4px 0;
+}
+.confluence-bar{
+  width:20px;height:6px;border-radius:3px;
+  background:#2d3748;
+}
+.confluence-bar.active{background:var(--golden)}
+.confluence-bar.partial{background:#f59e0b}
+
+/* Enhanced Winrate Tracking Styles */
+.winrate-display{
+  display:flex;align-items:center;gap:8px;margin:4px 0;
+}
+.winrate-circle{
+  width:40px;height:40px;border-radius:50%;
+  display:flex;align-items:center;justify-content:center;
+  font-size:10px;font-weight:700;color:#fff;
+  position:relative;
+}
+.winrate-circle.excellent{background:linear-gradient(45deg,#22c55e,#16a34a)}
+.winrate-circle.good{background:linear-gradient(45deg,#3b82f6,#2563eb)}
+.winrate-circle.average{background:linear-gradient(45deg,#f59e0b,#d97706)}
+.winrate-circle.poor{background:linear-gradient(45deg,#ef4444,#dc2626)}
+.winrate-circle.new{background:linear-gradient(45deg,#6b7280,#4b5563)}
+
+.winrate-stats{
+  font-size:11px;color:var(--muted);
+}
+.winrate-badge{
+  padding:2px 6px;border-radius:4px;font-size:10px;font-weight:600;
+  margin-left:4px;
+}
+.winrate-badge.excellent{background:#22c55e;color:#000}
+.winrate-badge.good{background:#3b82f6;color:#fff}
+.winrate-badge.average{background:#f59e0b;color:#000}
+.winrate-badge.poor{background:#ef4444;color:#fff}
+.winrate-badge.new{background:#6b7280;color:#fff}
+
+.trade-status{
+  display:inline-block;padding:2px 6px;border-radius:4px;
+  font-size:10px;font-weight:600;margin:2px;
+}
+.trade-status.active{background:#3b82f6;color:#fff}
+.trade-status.tp{background:#22c55e;color:#000}
+.trade-status.sl{background:#ef4444;color:#fff}
+.trade-status.expired{background:#6b7280;color:#fff}
+
+.winrate-pie{
+  width:200px;height:200px;margin:0 auto;
+}
+.winrate-legend{
+  margin-top:8px;font-size:12px;
+}
+
+/* Enhanced Market Filter Styles */
+.market-filter-strong{
+  background:#083f2a;color:#bfffe0;padding:4px 8px;
+  border-radius:6px;font-size:11px;font-weight:600;
+}
+.market-filter-weak{
+  background:#3a0710;color:#ffdede;padding:4px 8px;
+  border-radius:6px;font-size:11px;font-weight:600;
+}
+
+/* Adaptive Risk Management Display */
+.risk-adaptive{
+  background:#1a1a2e;padding:8px;border-radius:6px;
+  border:1px solid #2d3748;margin:4px 0;
+}
+.risk-level-indicator{
+  display:inline-block;width:12px;height:12px;
+  border-radius:50%;margin-right:6px;
+}
+.risk-level-indicator.low{background:#22c55e}
+.risk-level-indicator.medium{background:#f59e0b}
+.risk-level-indicator.high{background:#ef4444}
+.risk-level-indicator.extreme{background:#dc2626;animation:pulse 1s infinite}
+
+/* Enhanced Golden Candle Patterns */
+.candle-pattern{
+  background:#2d1b69;color:#c4b5fd;padding:2px 6px;
+  border-radius:4px;font-size:10px;margin:2px;
+  display:inline-block;
+}
+.candle-pattern.golden{
+  background:linear-gradient(45deg,var(--golden),#ffed4e);
+  color:#000;font-weight:600;
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <h1>ZAIN.NET Crypto Futures – Enhanced Golden Pattern Analyzer v6</h1>
+  <div class="small muted">Advanced Multi-timeframe Analysis with Winrate Tracking & Adaptive Risk Management</div>
+  <div style="margin-left:auto; display:flex; gap:8px; align-items:center;">
+    <span class="status-indicator idle" id="statusIndicator"></span>
+    <span class="small muted" id="statusText">Ready</span>
+  </div>
+</header>
+
+<section class="card controls" style="margin-bottom:12px">
+  <div class="c">
+    <label>Primary Timeframe
+      <select id="primaryTf">
+        <option value="5m">5m</option>
+        <option value="15m">15m</option>
+        <option value="30m">30m</option>
+        <option value="1h" selected>1h</option>
+        <option value="4h">4h</option>
+        <option value="1d">1d</option>
+      </select>
+    </label>
+  </div>
+
+  <div class="c">
+    <label>Confirmation TF
+      <select id="confirmTf">
+        <option value="none">None</option>
+        <option value="15m">15m</option>
+        <option value="30m">30m</option>
+        <option value="1h">1h</option>
+        <option value="4h" selected>4h</option>
+        <option value="1d">1d</option>
+      </select>
+    </label>
+  </div>
+
+  <div class="c">
+    <label>Market Filter
+      <select id="marketFilter">
+        <option value="all">All Markets</option>
+        <option value="trending">Trending Only (ADX>25)</option>
+        <option value="strong-trend">Strong Trend (ADX>40)</option>
+        <option value="no-sideways">No Sideways (ADX>20)</option>
+        <option value="high-vol">High Volume Only</option>
+        <option value="breakout">Breakout Setups</option>
+      </select>
+    </label>
+  </div>
+
+  <div class="c">
+    <label>Golden Threshold
+      <input id="goldenThreshold" type="number" min="2" max="6" value="3">
+    </label>
+  </div>
+
+  <div class="c">
+    <label>Min Confluence
+      <input id="minConfluence" type="number" min="3" max="15" value="6">
+    </label>
+  </div>
+
+  <div class="c">
+    <label>BTC Correlation
+      <input id="btcCorrelation" type="number" step="0.1" min="0" max="1" value="0.7">
+    </label>
+  </div>
+
+  <div class="c">
+    <label>Risk Management
+      <select id="riskLevel">
+        <option value="conservative">Conservative</option>
+        <option value="moderate" selected>Moderate</option>
+        <option value="aggressive">Aggressive</option>
+        <option value="adaptive">Adaptive</option>
+      </select>
+    </label>
+  </div>
+
+  <div class="c">
+    <label>Top N Coins
+      <input id="topN" type="number" min="10" max="100" value="50">
+    </label>
+  </div>
+
+  <div class="c" style="grid-column:span 12">
+    <div class="button-row">
+      <button class="primary" id="startBtn">🚀 Start Enhanced Analysis</button>
+      <button id="stopBtn">⏹️ Stop</button>
+      <button id="clearHistBtn" class="danger">🗑️ Clear History</button>
+      <button id="exportBtn" style="background:#0a2b3f;color:#fff">📊 Export Data</button>
+      <button id="btcAnalysisBtn" style="background:#f59e0b;color:#000">₿ BTC Analysis</button>
+      <button id="winrateResetBtn" style="background:#dc2626;color:#fff">🔄 Reset Winrates</button>
+    </div>
+
+    <div style="margin-top:12px; display:flex; gap:16px; align-items:flex-start; flex-wrap:wrap">
+      <div class="card pie-card">
+        <div class="small muted">Golden Distribution</div>
+        <canvas id="goldenPie" width="200" height="200" style="max-width:100%"></canvas>
+        <div id="goldenLegend" class="pie-legend small muted"></div>
+      </div>
+
+      <div class="card pie-card">
+        <div class="small muted">Winrate Distribution</div>
+        <canvas id="winratePie" width="200" height="200" style="max-width:100%"></canvas>
+        <div id="winrateLegend" class="pie-legend small muted"></div>
+      </div>
+
+      <div style="flex:1; min-width:300px">
+        <div class="toggle-box small muted">
+          <strong>Enhanced Analysis Filters:</strong>
+          <label><input type="checkbox" id="enableGoldenCross" checked> Golden Cross (Weight: 5)</label>
+          <label><input type="checkbox" id="enableGoldenPocket" checked> Golden Pocket (Weight: 4)</label>
+          <label><input type="checkbox" id="enableGoldenRatio" checked> Golden Ratio (Weight: 4)</label>
+          <label><input type="checkbox" id="enableGoldenZone" checked> Golden Zone (Weight: 3)</label>
+          <label><input type="checkbox" id="enableGoldenCandle" checked> Golden Candle (Weight: 3)</label>
+          <label><input type="checkbox" id="enableGoldenDiv" checked> Golden Divergence (Weight: 3)</label>
+          <label><input type="checkbox" id="enableVolumeFilter" checked> Volume Filter</label>
+          <label><input type="checkbox" id="enableADXFilter" checked> ADX Trend Filter</label>
+          <label><input type="checkbox" id="enableSidewaysFilter" checked> Sideways Market Filter</label>
+        </div>
+
+        <div style="margin-top:12px">
+          <label class="small muted">Trading Notes (auto-saved)</label>
+          <textarea id="scrib" placeholder="Enter your trading notes and market observations..."></textarea>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="grid">
+  <div>
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+        <div class="kpi" id="kpis"></div>
+        <div class="small muted">
+          <input type="text" id="searchCoin" placeholder="Search coin..." style="width:150px;padding:4px 8px">
+          <select id="signalFilter" style="width:120px;padding:4px 8px;margin-left:8px">
+            <option value="all">All Signals</option>
+            <option value="golden">Golden Only</option>
+            <option value="ultra-golden">Ultra Golden</option>
+            <option value="long">Long Only</option>
+            <option value="short">Short Only</option>
+            <option value="high-winrate">High Winrate (>70%)</option>
+          </select>
+        </div>
+      </div>
+      <div id="list" class="list"></div>
+    </div>
+
+    <div class="card" style="margin-top:12px">
+      <h3>Enhanced Market Analysis Log</h3>
+      <div id="log" class="small muted"></div>
+    </div>
+  </div>
+
+  <div>
+    <div class="card">
+      <h3>Advanced Chart Analysis</h3>
+      <div id="chartContainer">
+        <div id="chart" style="position:relative">
+          <canvas id="vpOverlay" style="position:absolute;top:0;left:0;width:100%;height:100%;pointer-events:none"></canvas>
+        </div>
+        <button id="fullscreenBtn">⛶ Fullscreen</button>
+        <button id="closeFullscreenBtn">✖ Close</button>
+      </div>
+      <div id="indicatorChart"></div>
+      <div id="chartInfo" class="small muted" style="margin-top:8px"></div>
+      <div id="analysis" class="analysis small"></div>
+    </div>
+
+    <div class="card" style="margin-top:12px">
+      <h3>BTC Market Structure</h3>
+      <div id="btcAnalysis" class="small"></div>
+    </div>
+  </div>
+</div>
+
+<div id="notifLayer" style="position:fixed;right:12px;bottom:12px;z-index:99999"></div>
+
+<div class="footer">
+  <strong>Disclaimer:</strong> This enhanced analyzer uses advanced algorithms with winrate tracking for educational purposes only. Always DYOR and manage risk appropriately.
+  <br>Enhanced with 6 Golden Patterns, Adaptive Risk Management, Market Structure Analysis, and Real-time Winrate Tracking
+</div>
+</div>
+
+<!-- Audio Elements -->
+<audio id="alarmBeep" preload="auto">
+  <source src="data:audio/wav;base64,UklGRnoGAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQoGAACBhYqFbF1fdJivrJBhNjVgodDbq2EcBj+a2/LDciUFLIHO8tiJNwgZaLvt559NEAxQp+PwtmMcBjiR1/LMeSwFJHfH8N2QQAoUXrTp66hVFApGn+DyvmwhBSuBzvLZiTYIG2m98OScTgwOUarm7blmGgU7k9n1unEiBC13yO/eizEIHWq+8+OWT" type="audio/wav">
+</audio>
+
+<script>
+/* Enhanced Crypto Futures Trading Analyzer with Winrate Tracking v6 */
+try {
+
+/* -------------------- Core Utilities -------------------- */
+const DOM = sel => document.querySelector(sel);
+const fmt = (n,d=4) => Number(n).toLocaleString('id-ID',{maximumFractionDigits:d});
+const HIST_KEY = 'zain_enhanced_golden_hist_v6';
+const SCRIB_KEY = 'zain_enhanced_golden_scrib_v6';
+const WINRATE_KEY = 'zain_enhanced_winrate_v6';
+
+// Enhanced logging with detailed status
+function logLine(msg, type = 'info') {
+  const timestamp = new Date().toLocaleTimeString();
+  const l = DOM('#log');
+  if(l) {
+    l.innerText += `${timestamp} • ${msg}\n`;
+    l.scrollTop = l.scrollHeight;
+  }
+  
+  const indicator = DOM('#statusIndicator');
+  const statusText = DOM('#statusText');
+  if(indicator && statusText) {
+    indicator.className = `status-indicator ${type === 'error' ? 'error' : 'active'}`;
+    statusText.innerText = msg.substring(0, 40) + (msg.length > 40 ? '...' : '');
+  }
+  
+  console.log(`[${type.toUpperCase()}] ${msg}`);
+}
+
+// Enhanced storage functions
+function getHistory() {
+  try {
+    return JSON.parse(localStorage.getItem(HIST_KEY) || '[]');
+  } catch(e) {
+    logLine('Error loading history', 'error');
+    return [];
+  }
+}
+
+function appendHistory(entry) {
+  const h = getHistory();
+  h.push({...entry, timestamp: Date.now()});
+  if(h.length > 2000) h.splice(0, h.length - 2000);
+  localStorage.setItem(HIST_KEY, JSON.stringify(h));
+}
+
+function loadScrib() {
+  const scrib = DOM('#scrib');
+  if(scrib) {
+    scrib.value = localStorage.getItem(SCRIB_KEY) || '';
+    scrib.addEventListener('input', () => {
+      localStorage.setItem(SCRIB_KEY, scrib.value);
+    });
+  }
+}
+
+/* -------------------- Enhanced Winrate Tracking System -------------------- */
+function getWinrateData() {
+  try {
+    return JSON.parse(localStorage.getItem(WINRATE_KEY) || '{}');
+  } catch(e) {
+    logLine('Error loading winrate data', 'error');
+    return {};
+  }
+}
+
+function updateWinrateData(symbol, result, entryPrice, exitPrice, signal) {
+  const winrates = getWinrateData();
+  
+  if(!winrates[symbol]) {
+    winrates[symbol] = {
+      totalTrades: 0,
+      wins: 0,
+      losses: 0,
+      totalPnL: 0,
+      avgWinRate: 0,
+      lastUpdated: Date.now(),
+      trades: []
+    };
+  }
+  
+  const symbolData = winrates[symbol];
+  symbolData.totalTrades++;
+  symbolData.lastUpdated = Date.now();
+  
+  const pnl = signal === 'long' ? 
+    ((exitPrice - entryPrice) / entryPrice) * 100 :
+    ((entryPrice - exitPrice) / entryPrice) * 100;
+  
+  symbolData.totalPnL += pnl;
+  
+  if(result === 'win') {
+    symbolData.wins++;
+  } else {
+    symbolData.losses++;
+  }
+  
+  symbolData.avgWinRate = (symbolData.wins / symbolData.totalTrades) * 100;
+  
+  // Store individual trade
+  symbolData.trades.push({
+    timestamp: Date.now(),
+    result,
+    pnl,
+    entryPrice,
+    exitPrice,
+    signal
+  });
+  
+  // Keep only last 50 trades per symbol
+  if(symbolData.trades.length > 50) {
+    symbolData.trades = symbolData.trades.slice(-50);
+  }
+  
+  localStorage.setItem(WINRATE_KEY, JSON.stringify(winrates));
+  return symbolData;
+}
+
+function getSymbolWinrate(symbol) {
+  const winrates = getWinrateData();
+  return winrates[symbol] || {
+    totalTrades: 0,
+    wins: 0,
+    losses: 0,
+    totalPnL: 0,
+    avgWinRate: 0,
+    trades: []
+  };
+}
+
+function resetAllWinrates() {
+  if(confirm('Are you sure you want to reset all winrate data? This cannot be undone.')) {
+    localStorage.removeItem(WINRATE_KEY);
+    showNotification('All winrate data has been reset', 'success');
+    // Refresh the display
+    updateAdvancedKPIs();
+    updateWinratePieChart();
+    // Re-render all cards to update winrate displays
+    const symbols = Array.from(storeBySymbol.keys());
+    symbols.forEach(symbol => {
+      const data = storeBySymbol.get(symbol);
+      if(data) {
+        const existingCard = document.querySelector(`[data-symbol="${symbol}"]`);
+        if(existingCard) {
+          existingCard.remove();
+          renderAdvancedSignalCard(data);
+        }
+      }
+    });
+  }
+}
+
+/* -------------------- Advanced Technical Indicators -------------------- */
+function SMA(data, period) {
+  const result = [];
+  for(let i = 0; i < data.length; i++) {
+    if(i < period - 1) {
+      result.push(null);
+    } else {
+      const sum = data.slice(i - period + 1, i + 1).reduce((a, b) => a + b, 0);
+      result.push(sum / period);
+    }
+  }
+  return result;
+}
+
+function EMA(data, period) {
+  const result = [];
+  const k = 2 / (period + 1);
+  let ema = data[0];
+  result.push(ema);
+  
+  for(let i = 1; i < data.length; i++) {
+    ema = (data[i] - ema) * k + ema;
+    result.push(ema);
+  }
+  return result;
+}
+
+function RSI(closes, period = 14) {
+  const result = Array(closes.length).fill(null);
+  let gains = 0, losses = 0;
+  
+  for(let i = 1; i < closes.length; i++) {
+    const change = closes[i] - closes[i - 1];
+    const gain = Math.max(change, 0);
+    const loss = Math.max(-change, 0);
+    
+    if(i <= period) {
+      gains += gain;
+      losses += loss;
+      if(i === period) {
+        const rs = gains / Math.max(losses, 1e-9);
+        result[i] = 100 - 100 / (1 + rs);
+      }
+    } else {
+      gains = (gains * (period - 1) + gain) / period;
+      losses = (losses * (period - 1) + loss) / period;
+      const rs = gains / Math.max(losses, 1e-9);
+      result[i] = 100 - 100 / (1 + rs);
+    }
+  }
+  return result;
+}
+
+function ATR(highs, lows, closes, period = 14) {
+  const trs = [];
+  for(let i = 0; i < closes.length; i++) {
+    if(i === 0) {
+      trs.push(highs[i] - lows[i]);
+    } else {
+      const tr = Math.max(
+        highs[i] - lows[i],
+        Math.abs(highs[i] - closes[i - 1]),
+        Math.abs(lows[i] - closes[i - 1])
+      );
+      trs.push(tr);
+    }
+  }
+  return SMA(trs, period);
+}
+
+function ADX(highs, lows, closes, period = 14) {
+  const result = Array(closes.length).fill(null);
+  const plusDM = [];
+  const minusDM = [];
+  const tr = [];
+  
+  for(let i = 1; i < closes.length; i++) {
+    const highDiff = highs[i] - highs[i-1];
+    const lowDiff = lows[i-1] - lows[i];
+    
+    plusDM.push(highDiff > lowDiff && highDiff > 0 ? highDiff : 0);
+    minusDM.push(lowDiff > highDiff && lowDiff > 0 ? lowDiff : 0);
+    
+    const trueRange = Math.max(
+      highs[i] - lows[i],
+      Math.abs(highs[i] - closes[i-1]),
+      Math.abs(lows[i] - closes[i-1])
+    );
+    tr.push(trueRange);
+  }
+  
+  const smoothedPlusDM = EMA(plusDM, period);
+  const smoothedMinusDM = EMA(minusDM, period);
+  const smoothedTR = EMA(tr, period);
+  
+  for(let i = period; i < closes.length; i++) {
+    const plusDI = 100 * smoothedPlusDM[i-1] / smoothedTR[i-1];
+    const minusDI = 100 * smoothedMinusDM[i-1] / smoothedTR[i-1];
+    const dx = Math.abs(plusDI - minusDI) / (plusDI + minusDI) * 100;
+    
+    if(i === period) {
+      result[i] = dx;
+    } else {
+      result[i] = (result[i-1] * (period - 1) + dx) / period;
+    }
+  }
+  
+  return result;
+}
+
+function Stochastic(highs, lows, closes, kPeriod = 14, dPeriod = 3) {
+  const K = [];
+  const D = [];
+  
+  for(let i = 0; i < closes.length; i++) {
+    if(i < kPeriod - 1) {
+      K.push(null);
+    } else {
+      const slice = closes.slice(i - kPeriod + 1, i + 1);
+      const highSlice = highs.slice(i - kPeriod + 1, i + 1);
+      const lowSlice = lows.slice(i - kPeriod + 1, i + 1);
+      const high = Math.max(...highSlice);
+      const low = Math.min(...lowSlice);
+      const k = (high - low) < 1e-9 ? 50 : 100 * (closes[i] - low) / (high - low);
+      K.push(k);
+    }
+  }
+  
+  for(let i = 0; i < K.length; i++) {
+    if(i < dPeriod - 1 || K[i] === null) {
+      D.push(null);
+    } else {
+      const slice = K.slice(i - dPeriod + 1, i + 1).filter(v => v !== null);
+      D.push(slice.length ? slice.reduce((a, b) => a + b, 0) / slice.length : null);
+    }
+  }
+  
+  return {K, D};
+}
+
+function VWAP(highs, lows, closes, volumes) {
+  const result = [];
+  let cumPV = 0, cumV = 0;
+  
+  for(let i = 0; i < closes.length; i++) {
+    const typical = (highs[i] + lows[i] + closes[i]) / 3;
+    const vol = volumes[i] || 0;
+    cumPV += typical * vol;
+    cumV += vol;
+    result.push(cumV > 0 ? cumPV / cumV : null);
+  }
+  return result;
+}
+
+function BollingerBands(closes, period = 20, multiplier = 2) {
+  const middle = SMA(closes, period);
+  return closes.map((close, i) => {
+    if(i < period - 1) return null;
+    const slice = closes.slice(i - period + 1, i + 1);
+    const mean = middle[i];
+    const variance = slice.reduce((sum, val) => sum + Math.pow(val - mean, 2), 0) / slice.length;
+    const std = Math.sqrt(variance);
+    return {
+      upper: mean + multiplier * std,
+      middle: mean,
+      lower: mean - multiplier * std,
+      width: (2 * multiplier * std) / mean // Normalized width
+    };
+  });
+}
+
+function Ichimoku(highs, lows, closes) {
+  const len = closes.length;
+  const tenkan = Array(len).fill(null);
+  const kijun = Array(len).fill(null);
+  const spanA = Array(len).fill(null);
+  const spanB = Array(len).fill(null);
+  
+  for(let i = 0; i < len; i++) {
+    if(i >= 8) {
+      const slice = highs.slice(i - 8, i + 1);
+      const sliceLow = lows.slice(i - 8, i + 1);
+      tenkan[i] = (Math.max(...slice) + Math.min(...sliceLow)) / 2;
+    }
+    
+    if(i >= 25) {
+      const slice = highs.slice(i - 25, i + 1);
+      const sliceLow = lows.slice(i - 25, i + 1);
+      kijun[i] = (Math.max(...slice) + Math.min(...sliceLow)) / 2;
+    }
+    
+    if(tenkan[i] !== null && kijun[i] !== null) {
+      spanA[i] = (tenkan[i] + kijun[i]) / 2;
+    }
+    
+    if(i >= 51) {
+      const slice = highs.slice(i - 51, i + 1);
+      const sliceLow = lows.slice(i - 51, i + 1);
+      spanB[i] = (Math.max(...slice) + Math.min(...sliceLow)) / 2;
+    }
+  }
+  
+  return {tenkan, kijun, spanA, spanB};
+}
+
+/* -------------------- Enhanced 6 Golden Pattern Detection -------------------- */
+
+// 1. Enhanced Golden Cross Detection with strength analysis
+function detectGoldenCross(ema50, ema200) {
+  const signals = [];
+  for(let i = 1; i < ema50.length; i++) {
+    if(ema50[i] && ema200[i] && ema50[i-1] && ema200[i-1]) {
+      // Golden Cross with strength analysis
+      if(ema50[i] > ema200[i] && ema50[i-1] <= ema200[i-1]) {
+        const separation = (ema50[i] - ema200[i]) / ema200[i] * 100;
+        const strength = separation > 2 ? 6 : (separation > 1 ? 5 : 4);
+        signals.push({type: 'golden_cross', index: i, strength, direction: 'bullish', separation});
+      }
+      // Death Cross
+      else if(ema50[i] < ema200[i] && ema50[i-1] >= ema200[i-1]) {
+        const separation = (ema200[i] - ema50[i]) / ema200[i] * 100;
+        const strength = separation > 2 ? 6 : (separation > 1 ? 5 : 4);
+        signals.push({type: 'death_cross', index: i, strength, direction: 'bearish', separation});
+      }
+    }
+  }
+  return signals;
+}
+
+// 2. Enhanced Golden Pocket Detection with volume confirmation
+function detectGoldenPocket(highs, lows, closes, volumes, lookback = 50) {
+  const signals = [];
+  
+  for(let i = lookback; i < closes.length - 5; i++) {
+    const recentHigh = Math.max(...highs.slice(i - lookback, i));
+    const recentLow = Math.min(...lows.slice(i - lookback, i));
+    const range = recentHigh - recentLow;
+    
+    if(range < recentHigh * 0.02) continue; // Skip small ranges
+    
+    const goldenPocketLow = recentHigh - range * 0.65;
+    const goldenPocketHigh = recentHigh - range * 0.618;
+    const price = closes[i];
+    
+    // Price in Golden Pocket with volume confirmation
+    if(price >= goldenPocketLow && price <= goldenPocketHigh) {
+      const avgVol = volumes.slice(i - 10, i).reduce((a, b) => a + b, 0) / 10;
+      const volConfirmation = volumes[i] > avgVol * 1.2;
+      
+      let strength = range > recentHigh * 0.1 ? 4 : 3;
+      if(volConfirmation) strength += 1;
+      
+      signals.push({
+        type: 'golden_pocket',
+        index: i,
+        strength,
+        direction: 'bullish',
+        level: (goldenPocketLow + goldenPocketHigh) / 2,
+        range: [goldenPocketLow, goldenPocketHigh],
+        volumeConfirmed: volConfirmation
+      });
+    }
+  }
+  
+  return signals;
+}
+
+// 3. Enhanced Golden Ratio Extension with multiple levels
+function detectGoldenRatioExtension(highs, lows, closes, lookback = 30) {
+  const signals = [];
+  
+  for(let i = lookback; i < closes.length - 3; i++) {
+    const slice = closes.slice(i - lookback, i);
+    const highSlice = highs.slice(i - lookback, i);
+    const lowSlice = lows.slice(i - lookback, i);
+    
+    const swingHigh = Math.max(...highSlice);
+    const swingLow = Math.min(...lowSlice);
+    const range = swingHigh - swingLow;
+    
+    if(range < swingHigh * 0.03) continue;
+    
+    // Multiple Fibonacci levels
+    const fibLevels = [1.618, 2.618, 4.236];
+    
+    for(const fibLevel of fibLevels) {
+      // Bullish extension
+      const bullishExt = swingLow + range * fibLevel;
+      if(Math.abs(closes[i] - bullishExt) < range * 0.02) {
+        const strength = fibLevel === 1.618 ? 4 : (fibLevel === 2.618 ? 5 : 6);
+        signals.push({
+          type: 'golden_ratio_ext',
+          index: i,
+          strength,
+          direction: 'bullish',
+          level: bullishExt,
+          fibLevel
+        });
+      }
+      
+      // Bearish extension
+      const bearishExt = swingHigh - range * fibLevel;
+      if(Math.abs(closes[i] - bearishExt) < range * 0.02) {
+        const strength = fibLevel === 1.618 ? 4 : (fibLevel === 2.618 ? 5 : 6);
+        signals.push({
+          type: 'golden_ratio_ext',
+          index: i,
+          strength,
+          direction: 'bearish',
+          level: bearishExt,
+          fibLevel
+        });
+      }
+    }
+  }
+  
+  return signals;
+}
+
+// 4. Enhanced Golden Zones with respect count
+function detectGoldenZones(highs, lows, closes, volumes, lookback = 100) {
+  const zones = [];
+  
+  for(let i = lookback; i < closes.length - 10; i++) {
+    const volSlice = volumes.slice(i - 20, i);
+    const avgVol = volSlice.reduce((a, b) => a + b, 0) / volSlice.length;
+    
+    // High volume spike with enhanced criteria
+    if(volumes[i] > avgVol * 2.5) {
+      const priceRange = Math.max(...highs.slice(i - 5, i + 5)) - Math.min(...lows.slice(i - 5, i + 5));
+      const centerPrice = (Math.max(...highs.slice(i - 2, i + 2)) + Math.min(...lows.slice(i - 2, i + 2))) / 2;
+      
+      // Test if this zone gets respected later
+      let respected = 0;
+      let bounces = 0;
+      for(let j = i + 5; j < Math.min(i + 50, closes.length); j++) {
+        const distance = Math.abs(closes[j] - centerPrice);
+        if(distance < priceRange * 0.5) {
+          respected++;
+          // Check for bounce
+          if(j > 0 && Math.abs(closes[j-1] - centerPrice) > distance) {
+            bounces++;
+          }
+        }
+      }
+      
+      if(respected >= 3) {
+        let strength = Math.min(5, Math.floor(volumes[i] / avgVol));
+        if(bounces >= 2) strength += 1;
+        
+        zones.push({
+          type: 'golden_zone',
+          index: i,
+          strength,
+          level: centerPrice,
+          range: [centerPrice - priceRange * 0.3, centerPrice + priceRange * 0.3],
+          volume: volumes[i],
+          respected,
+          bounces
+        });
+      }
+    }
+  }
+  
+  return zones.sort((a, b) => b.strength - a.strength).slice(0, 5);
+}
+
+// 5. Enhanced Golden Candle Detection with more patterns
+function detectGoldenCandles(opens, highs, lows, closes, volumes) {
+  const signals = [];
+  
+  for(let i = 2; i < closes.length; i++) {
+    const prev2 = {o: opens[i-2], h: highs[i-2], l: lows[i-2], c: closes[i-2], v: volumes[i-2]};
+    const prev = {o: opens[i-1], h: highs[i-1], l: lows[i-1], c: closes[i-1], v: volumes[i-1]};
+    const curr = {o: opens[i], h: highs[i], l: lows[i], c: closes[i], v: volumes[i]};
+    
+    const avgVol = (prev2.v + prev.v + curr.v) / 3;
+    
+    // Enhanced Golden Hammer (Bullish reversal)
+    const bodySize = Math.abs(curr.c - curr.o);
+    const lowerWick = Math.min(curr.o, curr.c) - curr.l;
+    const upperWick = curr.h - Math.max(curr.o, curr.c);
+    const totalRange = curr.h - curr.l;
+    
+    if(lowerWick > bodySize * 2.5 && 
+       upperWick < bodySize * 0.5 && 
+       curr.v > avgVol * 1.3 &&
+       totalRange > closes[i] * 0.02) {
+      signals.push({
+        type: 'golden_hammer',
+        index: i,
+        strength: 4,
+        direction: 'bullish'
+      });
+    }
+    
+    // Enhanced Doji patterns
+    if(bodySize < totalRange * 0.1 && totalRange > closes[i] * 0.015) {
+      if(Math.abs(upperWick - lowerWick) < totalRange * 0.2) {
+        signals.push({
+          type: 'golden_doji',
+          index: i,
+          strength: 3,
+          direction: 'neutral'
+        });
+      }
+    }
+    
+    // Morning Star pattern
+    if(i >= 2 && 
+       prev2.c < prev2.o && // First candle bearish
+       Math.abs(prev.c - prev.o) < (prev2.o - prev2.c) * 0.3 && // Small middle candle
+       curr.c > curr.o && // Third candle bullish
+       curr.c > (prev2.o + prev2.c) / 2) { // Closes above midpoint of first candle
+      signals.push({
+        type: 'morning_star',
+        index: i,
+        strength: 5,
+        direction: 'bullish'
+      });
+    }
+    
+    // Evening Star pattern
+    if(i >= 2 && 
+       prev2.c > prev2.o && // First candle bullish
+       Math.abs(prev.c - prev.o) < (prev2.c - prev2.o) * 0.3 && // Small middle candle
+       curr.c < curr.o && // Third candle bearish
+       curr.c < (prev2.o + prev2.c) / 2) { // Closes below midpoint of first candle
+      signals.push({
+        type: 'evening_star',
+        index: i,
+        strength: 5,
+        direction: 'bearish'
+      });
+    }
+    
+    // Enhanced Golden Engulfing with volume
+    if(prev.c < prev.o && curr.c > curr.o && // Prev red, curr green
+       curr.o < prev.c && curr.c > prev.o && // Engulfing
+       (curr.c - curr.o) > (prev.o - prev.c) * 1.8 && // Strong engulfing
+       curr.v > avgVol * 1.5) {
+      signals.push({
+        type: 'golden_engulfing',
+        index: i,
+        strength: 5,
+        direction: 'bullish'
+      });
+    }
+    
+    // Bearish Golden Engulfing
+    if(prev.c > prev.o && curr.c < curr.o && // Prev green, curr red
+       curr.o > prev.c && curr.c < prev.o && // Engulfing
+       (curr.o - curr.c) > (prev.c - prev.o) * 1.8 && // Strong engulfing
+       curr.v > avgVol * 1.5) {
+      signals.push({
+        type: 'golden_engulfing',
+        index: i,
+        strength: 5,
+        direction: 'bearish'
+      });
+    }
+  }
+  
+  return signals;
+}
+
+// 6. Enhanced Golden Divergence with multiple timeframes
+function detectGoldenDivergence(closes, rsi, lookback = 30) {
+  const signals = [];
+  
+  for(let i = lookback * 2; i < closes.length - 5; i++) {
+    const priceSlice = closes.slice(i - lookback, i);
+    const rsiSlice = rsi.slice(i - lookback, i).filter(v => v !== null);
+    
+    if(rsiSlice.length < lookback * 0.8) continue;
+    
+    // Find recent swing highs and lows with better detection
+    const midPoint = Math.floor(lookback / 2);
+    const priceHigh1 = Math.max(...priceSlice.slice(0, midPoint));
+    const priceHigh2 = Math.max(...priceSlice.slice(midPoint));
+    const priceLow1 = Math.min(...priceSlice.slice(0, midPoint));
+    const priceLow2 = Math.min(...priceSlice.slice(midPoint));
+    
+    const rsiHigh1 = Math.max(...rsiSlice.slice(0, midPoint));
+    const rsiHigh2 = Math.max(...rsiSlice.slice(midPoint));
+    const rsiLow1 = Math.min(...rsiSlice.slice(0, midPoint));
+    const rsiLow2 = Math.min(...rsiSlice.slice(midPoint));
+    
+    // Enhanced Bullish divergence
+    if(priceLow2 < priceLow1 * 0.98 && rsiLow2 > rsiLow1 * 1.05 && rsiLow2 < 40) {
+      const strength = rsiLow2 < 30 ? 4 : 3;
+      signals.push({
+        type: 'golden_divergence',
+        index: i,
+        strength,
+        direction: 'bullish',
+        rsiLevel: rsiLow2,
+        priceChange: ((priceLow1 - priceLow2) / priceLow1) * 100,
+        rsiChange: ((rsiLow2 - rsiLow1) / rsiLow1) * 100
+      });
+    }
+    
+    // Enhanced Bearish divergence
+    if(priceHigh2 > priceHigh1 * 1.02 && rsiHigh2 < rsiHigh1 * 0.95 && rsiHigh2 > 60) {
+      const strength = rsiHigh2 > 70 ? 4 : 3;
+      signals.push({
+        type: 'golden_divergence',
+        index: i,
+        strength,
+        direction: 'bearish',
+        rsiLevel: rsiHigh2,
+        priceChange: ((priceHigh2 - priceHigh1) / priceHigh1) * 100,
+        rsiChange: ((rsiHigh1 - rsiHigh2) / rsiHigh1) * 100
+      });
+    }
+  }
+  
+  return signals;
+}
+
+/* -------------------- Enhanced Market Structure Analysis -------------------- */
+function analyzeMarketStructure(highs, lows, closes, volumes, adx) {
+  const idx = closes.length - 1;
+  let structure = {
+    trend: 'sideways',
+    strength: 'weak',
+    volatility: 'normal',
+    volume: 'normal',
+    adxValue: adx[idx] || 0,
+    confidence: 0,
+    breakoutPotential: 'low',
+    marketPhase: 'consolidation'
+  };
+  
+  // Enhanced ADX-based trend analysis
+  if(adx[idx] > 40) {
+    structure.trend = 'trending';
+    structure.strength = 'strong';
+    structure.confidence += 3;
+    structure.marketPhase = 'trending';
+  } else if(adx[idx] > 25) {
+    structure.trend = 'trending';
+    structure.strength = 'moderate';
+    structure.confidence += 2;
+    structure.marketPhase = 'developing';
+  } else if(adx[idx] < 20) {
+    structure.trend = 'sideways';
+    structure.strength = 'weak';
+    structure.marketPhase = 'consolidation';
+  }
+  
+  // Enhanced price action confirmation
+  const ema20 = EMA(closes, 20);
+  const ema50 = EMA(closes, 50);
+  const ema200 = EMA(closes, 200);
+  
+  // Multi-EMA alignment
+  if(ema20[idx] > ema50[idx] && ema50[idx] > ema200[idx] && closes[idx] > ema20[idx]) {
+    structure.trend = structure.trend === 'trending' ? 'strong_uptrend' : 'bullish_bias';
+    structure.confidence += 2;
+  } else if(ema20[idx] < ema50[idx] && ema50[idx] < ema200[idx] && closes[idx] < ema20[idx]) {
+    structure.trend = structure.trend === 'trending' ? 'strong_downtrend' : 'bearish_bias';
+    structure.confidence += 2;
+  }
+  
+  // Enhanced volatility analysis with percentile ranking
+  const atr = ATR(highs, lows, closes, 14);
+  const atrHistory = atr.slice(-100).filter(v => v);
+  if(atrHistory.length > 50) {
+    const currentATR = atr[idx];
+    const sortedATR = [...atrHistory].sort((a, b) => a - b);
+    const percentile = sortedATR.findIndex(v => v >= currentATR) / sortedATR.length;
+    
+    if(percentile > 0.8) {
+      structure.volatility = 'extreme';
+      structure.confidence += 1;
+    } else if(percentile > 0.6) {
+      structure.volatility = 'high';
+      structure.confidence += 1;
+    } else if(percentile < 0.3) {
+      structure.volatility = 'low';
+      structure.breakoutPotential = 'high'; // Low volatility often precedes breakouts
+    }
+  }
+  
+  // Enhanced volume analysis
+  const volHistory = volumes.slice(-50);
+  const avgVol = volHistory.reduce((a, b) => a + b, 0) / volHistory.length;
+  const currentVol = volumes[idx];
+  const volRatio = currentVol / avgVol;
+  
+  if(volRatio > 2.0) {
+    structure.volume = 'extreme';
+    structure.confidence += 2;
+  } else if(volRatio > 1.5) {
+    structure.volume = 'high';
+    structure.confidence += 1;
+  } else if(volRatio < 0.6) {
+    structure.volume = 'low';
+    structure.confidence -= 1;
+  }
+  
+  // Breakout potential analysis
+  const bb = BollingerBands(closes, 20, 2);
+  const bbCurrent = bb[idx];
+  if(bbCurrent && bbCurrent.width < 0.02) {
+    structure.breakoutPotential = 'very_high';
+    structure.marketPhase = 'squeeze';
+  } else if(structure.volatility === 'low' && structure.volume === 'low') {
+    structure.breakoutPotential = 'high';
+  }
+  
+  return structure;
+}
+
+/* -------------------- Enhanced BTC Analysis -------------------- */
+async function getAdvancedBTCAnalysis(tf = '1h') {
+  try {
+    const url = `https://fapi.binance.com/fapi/v1/klines?symbol=BTCUSDT&interval=${tf}&limit=200`;
+    const response = await fetch(url);
+    if(!response.ok) throw new Error('BTC fetch failed');
+    
+    const data = await response.json();
+    const opens = data.map(k => parseFloat(k[1]));
+    const highs = data.map(k => parseFloat(k[2]));
+    const lows = data.map(k => parseFloat(k[3]));
+    const closes = data.map(k => parseFloat(k[4]));
+    const volumes = data.map(k => parseFloat(k[5]));
+    
+    // Calculate comprehensive indicators
+    const ema21 = EMA(closes, 21);
+    const ema50 = EMA(closes, 50);
+    const ema200 = EMA(closes, 200);
+    const rsi = RSI(closes, 14);
+    const stoch = Stochastic(highs, lows, closes, 14, 3);
+    const bb = BollingerBands(closes, 20, 2);
+    const vwap = VWAP(highs, lows, closes, volumes);
+    const adx = ADX(highs, lows, closes, 14);
+    const ichimoku = Ichimoku(highs, lows, closes);
+    
+    // Detect all 6 Golden Patterns with enhanced detection
+    const goldenCross = detectGoldenCross(ema50, ema200);
+    const goldenPocket = detectGoldenPocket(highs, lows, closes, volumes);
+    const goldenRatio = detectGoldenRatioExtension(highs, lows, closes);
+    const goldenZones = detectGoldenZones(highs, lows, closes, volumes);
+    const goldenCandles = detectGoldenCandles(opens, highs, lows, closes, volumes);
+    const goldenDiv = detectGoldenDivergence(closes, rsi);
+    
+    // Enhanced market structure analysis
+    const structure = analyzeMarketStructure(highs, lows, closes, volumes, adx);
+    
+    const idx = closes.length - 1;
+    const price = closes[idx];
+    
+    let score = 0;
+    let signals = [];
+    let goldenPatterns = [];
+    
+    // Analyze recent golden patterns with enhanced weighting
+    const recentPatterns = [
+      ...goldenCross.filter(p => p.index >= idx - 10),
+      ...goldenPocket.filter(p => p.index >= idx - 10),
+      ...goldenRatio.filter(p => p.index >= idx - 10),
+      ...goldenZones.filter(p => p.index >= idx - 10),
+      ...goldenCandles.filter(p => p.index >= idx - 10),
+      ...goldenDiv.filter(p => p.index >= idx - 10)
+    ];
+    
+    for(const pattern of recentPatterns) {
+      if(pattern.direction === 'bullish') {
+        score += pattern.strength;
+        goldenPatterns.push(pattern.type);
+      } else if(pattern.direction === 'bearish') {
+        score -= pattern.strength;
+        goldenPatterns.push(pattern.type);
+      }
+    }
+    
+    // Enhanced EMA alignment with weighting
+    if(ema21[idx] > ema50[idx] && ema50[idx] > ema200[idx]) {
+      const separation = ((ema21[idx] - ema200[idx]) / ema200[idx]) * 100;
+      const alignmentScore = separation > 5 ? 3 : (separation > 2 ? 2 : 1);
+      score += alignmentScore;
+      signals.push(`EMA Bullish Alignment (${separation.toFixed(1)}%)`);
+    } else if(ema21[idx] < ema50[idx] && ema50[idx] < ema200[idx]) {
+      const separation = ((ema200[idx] - ema21[idx]) / ema200[idx]) * 100;
+      const alignmentScore = separation > 5 ? 3 : (separation > 2 ? 2 : 1);
+      score -= alignmentScore;
+      signals.push(`EMA Bearish Alignment (${separation.toFixed(1)}%)`);
+    }
+    
+    // Enhanced VWAP analysis
+    const vwapDeviation = ((price - vwap[idx]) / vwap[idx]) * 100;
+    if(Math.abs(vwapDeviation) > 1) {
+      if(vwapDeviation > 0) {
+        score += 1;
+        signals.push(`Above VWAP (+${vwapDeviation.toFixed(1)}%)`);
+      } else {
+        score -= 1;
+        signals.push(`Below VWAP (${vwapDeviation.toFixed(1)}%)`);
+      }
+    }
+    
+    // Enhanced RSI with market context
+    if(rsi[idx] > 70) {
+      if(structure.trend.includes('uptrend')) {
+        score -= 0.5; // Less bearish in uptrend
+        signals.push('RSI Overbought (Uptrend)');
+      } else {
+        score -= 1.5;
+        signals.push('RSI Overbought');
+      }
+    } else if(rsi[idx] < 30) {
+      if(structure.trend.includes('downtrend')) {
+        score += 0.5; // Less bullish in downtrend
+        signals.push('RSI Oversold (Downtrend)');
+      } else {
+        score += 1.5;
+        signals.push('RSI Oversold');
+      }
+    } else if(rsi[idx] >= 45 && rsi[idx] <= 55) {
+      score += 0.5;
+      signals.push('RSI Neutral Zone');
+    }
+    
+    // Enhanced Bollinger Bands analysis
+    const bbVal = bb[idx];
+    if(bbVal) {
+      if(bbVal.width < 0.015) { // Tighter squeeze threshold
+        score += 2;
+        signals.push('BB Tight Squeeze');
+      } else if(bbVal.width < 0.025) {
+        score += 1;
+        signals.push('BB Squeeze');
+      }
+      
+      const bbPosition = (price - bbVal.lower) / (bbVal.upper - bbVal.lower);
+      if(bbPosition > 0.8 && bbVal.width > 0.04) {
+        score += 1;
+        signals.push('BB Upper Breakout');
+      } else if(bbPosition < 0.2 && bbVal.width > 0.04) {
+        score -= 1;
+        signals.push('BB Lower Breakdown');
+      }
+    }
+    
+    // Enhanced ADX analysis
+    if(adx[idx] > 40) {
+      score += 2;
+      signals.push(`ADX Very Strong (${adx[idx].toFixed(1)})`);
+    } else if(adx[idx] > 25) {
+      score += 1;
+      signals.push(`ADX Strong (${adx[idx].toFixed(1)})`);
+    }
+    
+    // Enhanced Ichimoku analysis
+    if(ichimoku.spanA[idx] && ichimoku.spanB[idx]) {
+      const cloudTop = Math.max(ichimoku.spanA[idx], ichimoku.spanB[idx]);
+      const cloudBottom = Math.min(ichimoku.spanA[idx], ichimoku.spanB[idx]);
+      const cloudThickness = ((cloudTop - cloudBottom) / cloudBottom) * 100;
+      
+      if(price > cloudTop) {
+        const cloudScore = cloudThickness > 2 ? 2 : 1;
+        score += cloudScore;
+        signals.push(`Above Ichimoku Cloud (${cloudThickness.toFixed(1)}%)`);
+      } else if(price < cloudBottom) {
+        const cloudScore = cloudThickness > 2 ? 2 : 1;
+        score -= cloudScore;
+        signals.push(`Below Ichimoku Cloud (${cloudThickness.toFixed(1)}%)`);
+      }
+    }
+    
+    // Market structure bonus
+    if(structure.strength === 'strong') {
+      score *= 1.2;
+      signals.push(`Strong ${structure.trend.toUpperCase()}`);
+    }
+    
+    // Determine enhanced bias
+    let bias = 'neutral';
+    let strength = 'weak';
+    
+    if(score >= 6) {
+      bias = 'bullish';
+      strength = score >= 10 ? 'very_strong' : 'strong';
+    } else if(score >= 3) {
+      bias = 'bullish';
+      strength = 'moderate';
+    } else if(score <= -6) {
+      bias = 'bearish';
+      strength = score <= -10 ? 'very_strong' : 'strong';
+    } else if(score <= -3) {
+      bias = 'bearish';
+      strength = 'moderate';
+    } else if(Math.abs(score) >= 1) {
+      bias = score > 0 ? 'bullish' : 'bearish';
+      strength = 'weak';
+    }
+    
+    return {
+      bias,
+      strength,
+      score,
+      signals,
+      goldenPatterns,
+      structure,
+      price,
+      rsi: rsi[idx],
+      adx: adx[idx],
+      ema21: ema21[idx],
+      ema50: ema50[idx],
+      ema200: ema200[idx],
+      vwap: vwap[idx],
+      confluence: recentPatterns.length,
+      vwapDeviation,
+      bbWidth: bbVal?.width || 0
+    };
+    
+  } catch(e) {
+    logLine('Advanced BTC analysis error: ' + e.message, 'error');
+    return {
+      bias: 'neutral', 
+      strength: 'weak', 
+      score: 0, 
+      signals: [], 
+      goldenPatterns: [],
+      structure: {trend: 'unknown'},
+      price: 0,
+      confluence: 0
+    };
+  }
+}
+
+/* -------------------- Enhanced Scoring System with Proper Weighting -------------------- */
+function calculateAdvancedGoldenScore(data, btcBias) {
+  const idx = data.closes.length - 2;
+  let score = 0;
+  let goldenSignals = [];
+  let confluence = [];
+  let usedIndicators = [];
+  
+  // Get user preferences
+  const enableGoldenCross = DOM('#enableGoldenCross').checked;
+  const enableGoldenPocket = DOM('#enableGoldenPocket').checked;
+  const enableGoldenRatio = DOM('#enableGoldenRatio').checked;
+  const enableGoldenZone = DOM('#enableGoldenZone').checked;
+  const enableGoldenCandle = DOM('#enableGoldenCandle').checked;
+  const enableGoldenDiv = DOM('#enableGoldenDiv').checked;
+  const enableVolumeFilter = DOM('#enableVolumeFilter').checked;
+  const enableADXFilter = DOM('#enableADXFilter').checked;
+  const enableSidewaysFilter = DOM('#enableSidewaysFilter').checked;
+  
+  // TIER 1: Golden Patterns (Highest Weight - 3-6 points each)
+  
+  // 1. Golden Cross Analysis (Weight: 5-6)
+  if(enableGoldenCross) {
+    const goldenCross = detectGoldenCross(data.ema50, data.ema200);
+    for(const signal of goldenCross) {
+      if(signal.index >= idx - 5) {
+        if(signal.direction === 'bullish') {
+          score += signal.strength; // 4-6 points
+          goldenSignals.push('Golden Cross');
+          confluence.push('Golden Cross');
+        } else {
+          score -= signal.strength;
+          goldenSignals.push('Death Cross');
+          confluence.push('Death Cross');
+        }
+      }
+    }
+  }
+  
+  // 2. Golden Pocket Analysis (Weight: 4-5)
+  if(enableGoldenPocket) {
+    const goldenPocket = detectGoldenPocket(data.highs, data.lows, data.closes, data.volumes);
+    for(const signal of goldenPocket) {
+      if(signal.index >= idx - 3) {
+        score += signal.strength; // 3-5 points
+        goldenSignals.push('Golden Pocket');
+        confluence.push('Golden Pocket');
+      }
+    }
+  }
+  
+  // 3. Golden Ratio Extension (Weight: 4-6)
+  if(enableGoldenRatio) {
+    const goldenRatio = detectGoldenRatioExtension(data.highs, data.lows, data.closes);
+    for(const signal of goldenRatio) {
+      if(signal.index >= idx - 3) {
+        if(signal.direction === 'bullish') {
+          score += signal.strength; // 4-6 points
+        } else {
+          score -= signal.strength;
+        }
+        goldenSignals.push(`Golden Ratio ${signal.fibLevel}`);
+        confluence.push('Golden Ratio');
+      }
+    }
+  }
+  
+  // 4. Golden Zones (Weight: 3-5)
+  if(enableGoldenZone) {
+    const goldenZones = detectGoldenZones(data.highs, data.lows, data.closes, data.volumes);
+    const price = data.closes[idx];
+    for(const zone of goldenZones) {
+      if(price >= zone.range[0] && price <= zone.range[1]) {
+        score += zone.strength; // 3-5 points
+        goldenSignals.push('Golden Zone');
+        confluence.push('Golden Zone');
+      }
+    }
+  }
+  
+  // 5. Golden Candles (Weight: 3-5)
+  if(enableGoldenCandle) {
+    const goldenCandles = detectGoldenCandles(data.opens, data.highs, data.lows, data.closes, data.volumes);
+    for(const signal of goldenCandles) {
+      if(signal.index >= idx - 2) {
+        if(signal.direction === 'bullish') {
+          score += signal.strength; // 3-5 points
+        } else if(signal.direction === 'bearish') {
+          score -= signal.strength;
+        }
+        goldenSignals.push(signal.type);
+        confluence.push('Golden Candle');
+      }
+    }
+  }
+  
+  // 6. Golden Divergence (Weight: 3-4)
+  if(enableGoldenDiv) {
+    const goldenDiv = detectGoldenDivergence(data.closes, data.rsi14);
+    for(const signal of goldenDiv) {
+      if(signal.index >= idx - 10) {
+        if(signal.direction === 'bullish') {
+          score += signal.strength; // 3-4 points
+        } else {
+          score -= signal.strength;
+        }
+        goldenSignals.push('Golden Divergence');
+        confluence.push('Golden Divergence');
+      }
+    }
+  }
+  
+  // TIER 2: Market Structure Filters (Can reduce/boost signals)
+  const structure = analyzeMarketStructure(data.highs, data.lows, data.closes, data.volumes, data.adx);
+  
+  // Enhanced ADX Filter
+  if(enableADXFilter) {
+    if(structure.adxValue < 15) {
+      score *= 0.3; // Heavily reduce signals in very weak trends
+      usedIndicators.push('Very Weak Trend Penalty');
+    } else if(structure.adxValue < 20) {
+      score *= 0.5; // Reduce signals in sideways market
+      usedIndicators.push('Weak Trend Penalty');
+    } else if(structure.adxValue > 40) {
+      score *= 1.3; // Boost signals in strong trends
+      usedIndicators.push('Strong Trend Boost');
+    }
+  }
+  
+  // Enhanced Sideways Filter
+  if(enableSidewaysFilter && structure.trend === 'sideways') {
+    score *= 0.4; // Heavily reduce sideways signals
+    usedIndicators.push('Sideways Market Filter');
+  }
+  
+  // Enhanced Volume Filter
+  if(enableVolumeFilter) {
+    const avgVol = data.volumes.slice(-20).reduce((a, b) => a + b, 0) / 20;
+    const currentVol = data.volumes[idx];
+    const volRatio = currentVol / avgVol;
+    
+    if(volRatio < 0.6) {
+      score *= 0.5; // Reduce signals on very low volume
+      usedIndicators.push('Low Volume Penalty');
+    } else if(volRatio > 2.0) {
+      score *= 1.4; // Strong boost for high volume
+      usedIndicators.push('High Volume Boost');
+    } else if(volRatio > 1.5) {
+      score *= 1.2; // Moderate boost for elevated volume
+      usedIndicators.push('Elevated Volume Boost');
+    }
+  }
+  
+  // TIER 3: Supporting Indicators (Lower Weight - 0.5-1.5 points each)
+  
+  // VWAP Analysis (Weight: 0.5-1)
+  if(data.vwap[idx]) {
+    const vwapDev = (data.closes[idx] - data.vwap[idx]) / data.vwap[idx] * 100;
+    if(Math.abs(vwapDev) > 1) {
+      if(vwapDev > 0) {
+        score += 1;
+        usedIndicators.push(`VWAP+ (${vwapDev.toFixed(1)}%)`);
+        confluence.push('VWAP');
+      } else {
+        score -= 1;
+        usedIndicators.push(`VWAP- (${vwapDev.toFixed(1)}%)`);
+        confluence.push('VWAP');
+      }
+    }
+  }
+  
+  // Enhanced Bollinger Bands (Weight: 0.5-2)
+  const bbVal = data.bb[idx];
+  if(bbVal) {
+    const price = data.closes[idx];
+    
+    if(bbVal.width < 0.015) { // Very tight squeeze
+      score += 2;
+      usedIndicators.push('BB Tight Squeeze');
+      confluence.push('BB Squeeze');
+    } else if(bbVal.width < 0.025) { // Regular squeeze
+      score += 1;
+      usedIndicators.push('BB Squeeze');
+      confluence.push('BB Squeeze');
+    }
+    
+    const bbPosition = (price - bbVal.lower) / (bbVal.upper - bbVal.lower);
+    if(bbPosition > 0.8 && bbVal.width > 0.04) {
+      score += 1.5; // Breakout above upper band
+      usedIndicators.push('BB Upper Breakout');
+      confluence.push('BB Breakout');
+    } else if(bbPosition < 0.2 && bbVal.width > 0.04) {
+      score -= 1.5; // Breakdown below lower band
+      usedIndicators.push('BB Lower Breakdown');
+      confluence.push('BB Breakdown');
+    }
+  }
+  
+  // Enhanced Ichimoku Analysis (Weight: 0.5-1.5)
+  const ichimoku = data.ichimoku;
+  if(ichimoku.tenkan[idx] && ichimoku.kijun[idx] && ichimoku.spanA[idx] && ichimoku.spanB[idx]) {
+    const price = data.closes[idx];
+    const cloudTop = Math.max(ichimoku.spanA[idx], ichimoku.spanB[idx]);
+    const cloudBottom = Math.min(ichimoku.spanA[idx], ichimoku.spanB[idx]);
+    const cloudThickness = (cloudTop - cloudBottom) / cloudBottom * 100;
+    
+    if(price > cloudTop && ichimoku.tenkan[idx] > ichimoku.kijun[idx]) {
+      const ichimokuScore = cloudThickness > 2 ? 1.5 : 1;
+      score += ichimokuScore;
+      usedIndicators.push('Ichimoku Bullish');
+      confluence.push('Ichimoku');
+    } else if(price < cloudBottom && ichimoku.tenkan[idx] < ichimoku.kijun[idx]) {
+      const ichimokuScore = cloudThickness > 2 ? 1.5 : 1;
+      score -= ichimokuScore;
+      usedIndicators.push('Ichimoku Bearish');
+      confluence.push('Ichimoku');
+    }
+    
+    // TK Cross (Weight: 0.5)
+    if(ichimoku.tenkan[idx] > ichimoku.kijun[idx] && ichimoku.tenkan[idx-1] <= ichimoku.kijun[idx-1]) {
+      score += 0.5;
+      goldenSignals.push('TK Cross+');
+      confluence.push('TK Cross');
+    } else if(ichimoku.tenkan[idx] < ichimoku.kijun[idx] && ichimoku.tenkan[idx-1] >= ichimoku.kijun[idx-1]) {
+      score -= 0.5;
+      goldenSignals.push('TK Cross-');
+      confluence.push('TK Cross');
+    }
+  }
+  
+  // EMA Alignment (Weight: 0.5-1)
+  if(data.ema34[idx] > data.ema90[idx]) {
+    const separation = (data.ema34[idx] - data.ema90[idx]) / data.ema90[idx] * 100;
+    const emaScore = separation > 3 ? 1 : 0.5;
+    score += emaScore;
+    usedIndicators.push(`EMA+ (${separation.toFixed(1)}%)`);
+    confluence.push('EMA');
+  } else if(data.ema34[idx] < data.ema90[idx]) {
+    const separation = (data.ema90[idx] - data.ema34[idx]) / data.ema90[idx] * 100;
+    const emaScore = separation > 3 ? 1 : 0.5;
+    score -= emaScore;
+    usedIndicators.push(`EMA- (${separation.toFixed(1)}%)`);
+    confluence.push('EMA');
+  }
+  
+  // Context-Aware RSI (Weight: 0.5-1.5)
+  if(data.rsi14[idx] !== null) {
+    if(structure.trend.includes('uptrend') && data.rsi14[idx] < 40) {
+      score += 1.5; // Strong bullish signal in uptrend
+      usedIndicators.push('RSI Oversold in Uptrend');
+      confluence.push('RSI');
+    } else if(structure.trend.includes('downtrend') && data.rsi14[idx] > 60) {
+      score -= 1.5; // Strong bearish signal in downtrend
+      usedIndicators.push('RSI Overbought in Downtrend');
+      confluence.push('RSI');
+    } else if(data.rsi14[idx] < 30) {
+      score += 1;
+      usedIndicators.push('RSI Oversold');
+      confluence.push('RSI');
+    } else if(data.rsi14[idx] > 70) {
+      score -= 1;
+      usedIndicators.push('RSI Overbought');
+      confluence.push('RSI');
+    }
+  }
+  
+  // Stochastic (Weight: 0.5)
+  if(data.stoch.K[idx] !== null && data.stoch.D[idx] !== null) {
+    if(data.stoch.K[idx] < 20 && data.stoch.K[idx] > data.stoch.D[idx]) {
+      score += 0.5;
+      usedIndicators.push('Stoch Oversold+');
+      confluence.push('Stochastic');
+    } else if(data.stoch.K[idx] > 80 && data.stoch.K[idx] < data.stoch.D[idx]) {
+      score -= 0.5;
+      usedIndicators.push('Stoch Overbought-');
+      confluence.push('Stochastic');
+    }
+  }
+  
+  // TIER 4: BTC Correlation (Can significantly boost/reduce signals)
+  const btcWeight = parseFloat(DOM('#btcCorrelation').value) || 0.7;
+  const btcMultiplier = btcBias.strength === 'very_strong' ? 3 : 
+                       (btcBias.strength === 'strong' ? 2.5 : 
+                       (btcBias.strength === 'moderate' ? 1.8 : 1.2));
+  
+  if(btcBias.bias === 'bullish' && score > 0) {
+    const boost = btcWeight * btcMultiplier * 0.4;
+    score *= (1 + boost);
+    usedIndicators.push(`BTC Bullish Boost (${btcBias.strength})`);
+    confluence.push('BTC Bullish');
+  } else if(btcBias.bias === 'bearish' && score < 0) {
+    const boost = btcWeight * btcMultiplier * 0.4;
+    score *= (1 + boost);
+    usedIndicators.push(`BTC Bearish Boost (${btcBias.strength})`);
+    confluence.push('BTC Bearish');
+  } else if(btcBias.bias === 'bullish' && score < 0) {
+    const reduction = btcWeight * 0.6;
+    score *= (1 - reduction);
+    usedIndicators.push('BTC Conflict Reduction');
+  } else if(btcBias.bias === 'bearish' && score > 0) {
+    const reduction = btcWeight * 0.6;
+    score *= (1 - reduction);
+    usedIndicators.push('BTC Conflict Reduction');
+  }
+  
+  // Market Structure Bonus
+  if(structure.strength === 'strong') {
+    score *= 1.2;
+    usedIndicators.push('Strong Market Structure Bonus');
+  }
+  
+  if(structure.breakoutPotential === 'very_high') {
+    score *= 1.3;
+    usedIndicators.push('High Breakout Potential Bonus');
+  }
+  
+  // Golden Pattern Bonus (Enhanced)
+  const goldenCount = goldenSignals.filter(s => s.toLowerCase().includes('golden')).length;
+  const goldenThreshold = parseInt(DOM('#goldenThreshold').value) || 3;
+  
+  let isGolden = goldenCount >= goldenThreshold;
+  let isUltraGolden = goldenCount >= 4 && Math.abs(score) >= 12;
+  
+  if(isUltraGolden) {
+    score *= 1.6; // Enhanced Ultra Golden bonus
+  } else if(isGolden) {
+    score *= 1.3; // Enhanced Golden bonus
+  }
+  
+  return {
+    score: Math.round(score * 10) / 10,
+    goldenSignals,
+    usedIndicators,
+    confluence: [...new Set(confluence)], // Remove duplicates
+    confluenceCount: confluence.length,
+    isGolden,
+    isUltraGolden,
+    goldenCount,
+    structure
+  };
+}
+
+/* -------------------- Adaptive Risk Management -------------------- */
+function calculateAdaptiveRiskLevels(data, scoreResult) {
+  const idx = data.closes.length - 2;
+  const entryPrice = data.closes[idx];
+  const riskLevel = DOM('#riskLevel').value;
+  
+  // Base ATR calculation
+  const atrValue = data.atr[idx];
+  const volatility = data.structure?.volatility || 'normal';
+  const adxValue = data.adx[idx] || 20;
+  
+  // Adaptive multipliers based on multiple factors
+  let riskMultiplier = 1.0;
+  let rewardMultiplier = 1.0;
+  
+  // Risk level adjustment
+  if(riskLevel === 'conservative') {
+    riskMultiplier = 0.6;
+    rewardMultiplier = 0.8;
+  } else if(riskLevel === 'aggressive') {
+    riskMultiplier = 1.8;
+    rewardMultiplier = 1.4;
+  } else if(riskLevel === 'adaptive') {
+    // Adaptive based on market conditions
+    if(volatility === 'extreme') {
+      riskMultiplier = 0.5; // Tighter stops in extreme volatility
+      rewardMultiplier = 1.8; // Higher targets
+    } else if(volatility === 'high') {
+      riskMultiplier = 0.7;
+      rewardMultiplier = 1.4;
+    } else if(volatility === 'low') {
+      riskMultiplier = 1.5; // Wider stops in low volatility
+      rewardMultiplier = 0.9; // Conservative targets
+    }
+    
+    // ADX adjustment
+    if(adxValue > 40) {
+      rewardMultiplier *= 1.3; // Higher targets in strong trends
+    } else if(adxValue < 20) {
+      riskMultiplier *= 0.8; // Tighter stops in sideways markets
+      rewardMultiplier *= 0.7;
+    }
+  }
+  
+  // Golden pattern bonus
+  if(scoreResult.isUltraGolden) {
+    rewardMultiplier *= 1.8;
+    riskMultiplier *= 0.9; // Slightly tighter stops for ultra golden
+  } else if(scoreResult.isGolden) {
+    rewardMultiplier *= 1.4;
+    riskMultiplier *= 0.95;
+  }
+  
+  // Confluence bonus
+  if(scoreResult.confluenceCount >= 10) {
+    rewardMultiplier *= 1.3;
+  } else if(scoreResult.confluenceCount >= 8) {
+    rewardMultiplier *= 1.2;
+  }
+  
+  const adjustedATR = atrValue * riskMultiplier;
+  
+  let sl, tp1, tp2, tp3;
+  const signal = Math.abs(scoreResult.score) >= 8 ? 
+    (scoreResult.score > 0 ? 'long' : 'short') : 'neutral';
+  
+  if(signal === 'long') {
+    sl = entryPrice - adjustedATR;
+    tp1 = entryPrice + adjustedATR * rewardMultiplier * 1.5;
+    tp2 = entryPrice + adjustedATR * rewardMultiplier * 2.8;
+    tp3 = entryPrice + adjustedATR * rewardMultiplier * 5.2;
+  } else if(signal === 'short') {
+    sl = entryPrice + adjustedATR;
+    tp1 = entryPrice - adjustedATR * rewardMultiplier * 1.5;
+    tp2 = entryPrice - adjustedATR * rewardMultiplier * 2.8;
+    tp3 = entryPrice - adjustedATR * rewardMultiplier * 5.2;
+  }
+  
+  return {
+    sl, tp1, tp2, tp3,
+    riskMultiplier,
+    rewardMultiplier,
+    adjustedATR,
+    riskLevel: volatility === 'extreme' ? 'extreme' : 
+              (volatility === 'high' ? 'high' : 
+              (adxValue < 20 ? 'medium' : 'low'))
+  };
+}
+
+/* -------------------- Chart Management -------------------- */
+let chart = null;
+let candleSeries = null;
+let indicatorSeries = {};
+let indicatorChart = null;
+let volumeSeries = null;
+let oscillatorSeries = {};
+
+function initCharts() {
+  try {
+    const chartEl = DOM('#chart');
+    if(!chartEl) return;
+    
+    chart = LightweightCharts.createChart(chartEl, {
+      width: chartEl.clientWidth,
+      height: 400,
+      layout: {
+        backgroundColor: '#071024',
+        textColor: '#cfeefc'
+      },
+      rightPriceScale: {
+        borderVisible: false
+      },
+      timeScale: {
+        borderVisible: false,
+        timeVisible: true
+      },
+      crosshair: {
+        mode: LightweightCharts.CrosshairMode.Normal
+      }
+    });
+    
+    candleSeries = chart.addCandlestickSeries({
+      upColor: '#22c55e',
+      downColor: '#ef4444',
+      borderVisible: false,
+      wickUpColor: '#22c55e',
+      wickDownColor: '#ef4444'
+    });
+    
+    // Initialize indicator series
+    indicatorSeries.ema34 = chart.addLineSeries({color: '#3b82f6', lineWidth: 2});
+    indicatorSeries.ema90 = chart.addLineSeries({color: '#06b6d4', lineWidth: 2});
+    indicatorSeries.ema50 = chart.addLineSeries({color: '#8b5cf6', lineWidth: 2});
+    indicatorSeries.ema200 = chart.addLineSeries({color: '#f59e0b', lineWidth: 3});
+    indicatorSeries.vwap = chart.addLineSeries({color: '#ffd700', lineWidth: 2});
+    indicatorSeries.bbUpper = chart.addLineSeries({color: '#60a5fa', lineWidth: 1, lineStyle: 2});
+    indicatorSeries.bbMiddle = chart.addLineSeries({color: '#93c5fd', lineWidth: 1, lineStyle: 2});
+    indicatorSeries.bbLower = chart.addLineSeries({color: '#60a5fa', lineWidth: 1, lineStyle: 2});
+    indicatorSeries.ichTenkan = chart.addLineSeries({color: '#ef4444', lineWidth: 1});
+    indicatorSeries.ichKijun = chart.addLineSeries({color: '#10b981', lineWidth: 1});
+    
+    // Indicator chart
+    const indEl = DOM('#indicatorChart');
+    if(indEl) {
+      indicatorChart = LightweightCharts.createChart(indEl, {
+        width: indEl.clientWidth,
+        height: 140,
+        layout: {
+          backgroundColor: '#071024',
+          textColor: '#cfeefc'
+        },
+        rightPriceScale: {
+          visible: false
+        },
+        timeScale: {
+          borderVisible: false
+        }
+      });
+      
+      volumeSeries = indicatorChart.addHistogramSeries({
+        color: '#26a69a',
+        priceFormat: {type: 'volume'}
+      });
+      
+      oscillatorSeries.stochK = indicatorChart.addLineSeries({color: '#22c55e', lineWidth: 2});
+      oscillatorSeries.stochD = indicatorChart.addLineSeries({color: '#f97316', lineWidth: 2});
+      oscillatorSeries.rsi = indicatorChart.addLineSeries({color: '#8b5cf6', lineWidth: 2});
+      oscillatorSeries.adx = indicatorChart.addLineSeries({color: '#ffd700', lineWidth: 2});
+    }
+    
+    logLine('Enhanced charts initialized successfully');
+  } catch(e) {
+    logLine('Chart initialization error: ' + e.message, 'error');
+  }
+}
+
+function updateChart(data) {
+  if(!chart || !candleSeries) return;
+  
+  try {
+    // Update candlestick data
+    const candleData = data.times.map((time, i) => ({
+      time: Math.floor(time),
+      open: data.opens[i],
+      high: data.highs[i],
+      low: data.lows[i],
+      close: data.closes[i]
+    }));
+    candleSeries.setData(candleData);
+    
+    // Update all indicators
+    const ema34Data = data.ema34.map((val, i) => val ? {time: Math.floor(data.times[i]), value: val} : null).filter(Boolean);
+    const ema90Data = data.ema90.map((val, i) => val ? {time: Math.floor(data.times[i]), value: val} : null).filter(Boolean);
+    indicatorSeries.ema34.setData(ema34Data);
+    indicatorSeries.ema90.setData(ema90Data);
+    
+    if(data.ema50) {
+      const ema50Data = data.ema50.map((val, i) => val ? {time: Math.floor(data.times[i]), value: val} : null).filter(Boolean);
+      indicatorSeries.ema50.setData(ema50Data);
+    }
+    
+    if(data.ema200) {
+      const ema200Data = data.ema200.map((val, i) => val ? {time: Math.floor(data.times[i]), value: val} : null).filter(Boolean);
+      indicatorSeries.ema200.setData(ema200Data);
+    }
+    
+    if(data.vwap) {
+      const vwapData = data.vwap.map((val, i) => val ? {time: Math.floor(data.times[i]), value: val} : null).filter(Boolean);
+      indicatorSeries.vwap.setData(vwapData);
+    }
+    
+    if(data.bb) {
+      const bbUpper = data.bb.map((val, i) => val ? {time: Math.floor(data.times[i]), value: val.upper} : null).filter(Boolean);
+      const bbMiddle = data.bb.map((val, i) => val ? {time: Math.floor(data.times[i]), value: val.middle} : null).filter(Boolean);
+      const bbLower = data.bb.map((val, i) => val ? {time: Math.floor(data.times[i]), value: val.lower} : null).filter(Boolean);
+      indicatorSeries.bbUpper.setData(bbUpper);
+      indicatorSeries.bbMiddle.setData(bbMiddle);
+      indicatorSeries.bbLower.setData(bbLower);
+    }
+    
+    if(data.ichimoku) {
+      const tenkanData = data.ichimoku.tenkan.map((val, i) => val ? {time: Math.floor(data.times[i]), value: val} : null).filter(Boolean);
+      const kijunData = data.ichimoku.kijun.map((val, i) => val ? {time: Math.floor(data.times[i]), value: val} : null).filter(Boolean);
+      indicatorSeries.ichTenkan.setData(tenkanData);
+      indicatorSeries.ichKijun.setData(kijunData);
+    }
+    
+    // Update volume and oscillators
+    if(volumeSeries && data.volumes) {
+      const volumeData = data.volumes.map((vol, i) => ({
+        time: Math.floor(data.times[i]),
+        value: vol,
+        color: data.closes[i] >= data.opens[i] ? '#22c55e' : '#ef4444'
+      }));
+      volumeSeries.setData(volumeData);
+    }
+    
+    if(data.stoch) {
+      const stochKData = data.stoch.K.map((val, i) => val !== null ? {time: Math.floor(data.times[i]), value: val} : null).filter(Boolean);
+      const stochDData = data.stoch.D.map((val, i) => val !== null ? {time: Math.floor(data.times[i]), value: val} : null).filter(Boolean);
+      oscillatorSeries.stochK.setData(stochKData);
+      oscillatorSeries.stochD.setData(stochDData);
+    }
+    
+    if(data.rsi14) {
+      const rsiData = data.rsi14.map((val, i) => val !== null ? {time: Math.floor(data.times[i]), value: val} : null).filter(Boolean);
+      oscillatorSeries.rsi.setData(rsiData);
+    }
+    
+    if(data.adx) {
+      const adxData = data.adx.map((val, i) => val !== null ? {time: Math.floor(data.times[i]), value: val} : null).filter(Boolean);
+      oscillatorSeries.adx.setData(adxData);
+    }
+    
+    // Add enhanced price lines
+    addAdvancedPriceLines(data);
+    
+  } catch(e) {
+    logLine('Chart update error: ' + e.message, 'error');
+  }
+}
+
+function addAdvancedPriceLines(data) {
+  if(!candleSeries) return;
+  
+  try {
+    // Clear existing price lines
+    candleSeries.removeAllPriceLines && candleSeries.removeAllPriceLines();
+    
+    if(data.entryPrice) {
+      let color = '#3b82f6';
+      let title = 'ENTRY';
+      let lineWidth = 2;
+      
+      if(data.isUltraGolden) {
+        color = '#ffd700';
+        title = '⭐⭐ ULTRA GOLDEN ENTRY ⭐⭐';
+        lineWidth = 4;
+      } else if(data.isGolden) {
+        color = '#ffd700';
+        title = '⭐ GOLDEN ENTRY ⭐';
+        lineWidth = 3;
+      }
+      
+      candleSeries.createPriceLine({
+        price: data.entryPrice,
+        color,
+        lineWidth,
+        axisLabelVisible: true,
+        title
+      });
+    }
+    
+    if(data.sl) {
+      candleSeries.createPriceLine({
+        price: data.sl,
+        color: '#ef4444',
+        lineWidth: 2,
+        axisLabelVisible: true,
+        title: `SL (${data.riskLevel?.toUpperCase() || 'ADAPTIVE'})`
+      });
+    }
+    
+    if(data.tp1) {
+      candleSeries.createPriceLine({
+        price: data.tp1,
+        color: '#a7f3d0',
+        lineWidth: 1,
+        title: 'TP1'
+      });
+    }
+    
+    if(data.tp2) {
+      candleSeries.createPriceLine({
+        price: data.tp2,
+        color: '#6ee7b7',
+        lineWidth: 1,
+        title: 'TP2'
+      });
+    }
+    
+    if(data.tp3) {
+      candleSeries.createPriceLine({
+        price: data.tp3,
+        color: '#22c55e',
+        lineWidth: 1,
+        title: 'TP3'
+      });
+    }
+  } catch(e) {
+    logLine('Price lines error: ' + e.message, 'error');
+  }
+}
+
+/* -------------------- Enhanced Data Analysis -------------------- */
+async function analyzeSymbolAdvanced(symbol, timeframe = '1h', limit = 500) {
+  try {
+    const url = `https://fapi.binance.com/fapi/v1/klines?symbol=${symbol}&interval=${timeframe}&limit=${limit}`;
+    const response = await fetch(url);
+    
+    if(!response.ok) {
+      throw new Error(`HTTP ${response.status}`);
+    }
+    
+    const rawData = await response.json();
+    if(!Array.isArray(rawData) || rawData.length < 100) {
+      return null;
+    }
+    
+    // Parse OHLCV data
+    const times = rawData.map(k => Math.floor(k[0] / 1000));
+    const opens = rawData.map(k => parseFloat(k[1]));
+    const highs = rawData.map(k => parseFloat(k[2]));
+    const lows = rawData.map(k => parseFloat(k[3]));
+    const closes = rawData.map(k => parseFloat(k[4]));
+    const volumes = rawData.map(k => parseFloat(k[5]));
+    
+    // Calculate all indicators
+    const ema34 = EMA(closes, 34);
+    const ema50 = EMA(closes, 50);
+    const ema90 = EMA(closes, 90);
+    const ema200 = EMA(closes, 200);
+    const rsi14 = RSI(closes, 14);
+    const atr = ATR(highs, lows, closes, 14);
+    const adx = ADX(highs, lows, closes, 14);
+    const stoch = Stochastic(highs, lows, closes, 14, 3);
+    const vwap = VWAP(highs, lows, closes, volumes);
+    const bb = BollingerBands(closes, 20, 2);
+    const ichimoku = Ichimoku(highs, lows, closes);
+    
+    // Get enhanced BTC bias
+    const btcBias = await getAdvancedBTCAnalysis(timeframe);
+    
+    // Calculate enhanced golden score
+    const analysisData = {
+      opens, highs, lows, closes, volumes,
+      ema34, ema50, ema90, ema200, rsi14, atr, adx, stoch, vwap, bb, ichimoku
+    };
+    
+    const scoreResult = calculateAdvancedGoldenScore(analysisData, btcBias);
+    
+    // Enhanced market filters
+    const marketFilter = DOM('#marketFilter').value;
+    const minConfluence = parseInt(DOM('#minConfluence').value) || 6;
+    
+    // Apply enhanced market structure filters
+    if(marketFilter === 'strong-trend' && scoreResult.structure.adxValue < 40) {
+      return null; // Skip non-strong trending markets
+    }
+    
+    if(marketFilter === 'trending' && scoreResult.structure.adxValue < 25) {
+      return null; // Skip non-trending markets
+    }
+    
+    if(marketFilter === 'no-sideways' && scoreResult.structure.adxValue < 20) {
+      return null; // Skip sideways markets
+    }
+    
+    if(marketFilter === 'high-vol' && scoreResult.structure.volume !== 'high') {
+      return null; // Skip low volume markets
+    }
+    
+    if(marketFilter === 'breakout' && scoreResult.structure.breakoutPotential === 'low') {
+      return null; // Skip low breakout potential
+    }
+    
+    // Enhanced confluence filter
+    if(scoreResult.confluenceCount < minConfluence) {
+      return null; // Skip low confluence signals
+    }
+    
+    // Enhanced signal determination
+    let signal = 'neutral';
+    if(scoreResult.isUltraGolden && Math.abs(scoreResult.score) >= 12) {
+      signal = scoreResult.score > 0 ? 'long' : 'short';
+    } else if(scoreResult.isGolden && Math.abs(scoreResult.score) >= 8) {
+      signal = scoreResult.score > 0 ? 'long' : 'short';
+    } else if(Math.abs(scoreResult.score) >= 5) {
+      signal = scoreResult.score > 0 ? 'long' : 'short';
+    }
+    
+    if(signal === 'neutral') return null;
+    
+    // Calculate adaptive risk management levels
+    const idx = closes.length - 2;
+    const entryPrice = closes[idx];
+    
+    const riskLevels = calculateAdaptiveRiskLevels({
+      closes, atr, adx, structure: scoreResult.structure
+    }, scoreResult);
+    
+    // Enhanced accuracy calculation
+    let baseAccuracy = 45 + Math.abs(scoreResult.score) * 2.5;
+    
+    if(scoreResult.isUltraGolden) baseAccuracy += 30;
+    else if(scoreResult.isGolden) baseAccuracy += 20;
+    
+    baseAccuracy += scoreResult.confluenceCount * 1.8;
+    
+    // BTC correlation bonus
+    if(btcBias.strength === 'very_strong') baseAccuracy += 15;
+    else if(btcBias.strength === 'strong') baseAccuracy += 12;
+    else if(btcBias.strength === 'moderate') baseAccuracy += 8;
+    
+    // Market structure bonus
+    if(scoreResult.structure.strength === 'strong') baseAccuracy += 10;
+    if(scoreResult.structure.breakoutPotential === 'very_high') baseAccuracy += 8;
+    if(scoreResult.structure.volume === 'high') baseAccuracy += 5;
+    
+    const accuracy = Math.min(95, Math.max(35, baseAccuracy));
+    
+    return {
+      symbol,
+      timeframe,
+      times,
+      opens,
+      highs,
+      lows,
+      closes,
+      volumes,
+      ema34,
+      ema50,
+      ema90,
+      ema200,
+      rsi14,
+      atr,
+      adx,
+      stoch,
+      vwap,
+      bb,
+      ichimoku,
+      entryPrice,
+      sl: riskLevels.sl,
+      tp1: riskLevels.tp1,
+      tp2: riskLevels.tp2,
+      tp3: riskLevels.tp3,
+      signal,
+      score: scoreResult.score,
+      accuracy,
+      btcBias,
+      goldenSignals: scoreResult.goldenSignals,
+      usedIndicators: scoreResult.usedIndicators,
+      confluence: scoreResult.confluence,
+      confluenceCount: scoreResult.confluenceCount,
+      isGolden: scoreResult.isGolden,
+      isUltraGolden: scoreResult.isUltraGolden,
+      goldenCount: scoreResult.goldenCount,
+      structure: scoreResult.structure,
+      riskLevel: riskLevels.riskLevel,
+      riskMultiplier: riskLevels.riskMultiplier,
+      rewardMultiplier: riskLevels.rewardMultiplier
+    };
+    
+  } catch(e) {
+    logLine(`Analysis error for ${symbol}: ${e.message}`, 'error');
+    return null;
+  }
+}
+
+/* -------------------- Enhanced UI Management -------------------- */
+const storeBySymbol = new Map();
+const signals = new Map();
+let isScanning = false;
+let autoMonitorInterval = null;
+
+function renderAdvancedSignalCard(data) {
+  if(data.signal === 'neutral') return;
+  
+  const container = DOM('#list');
+  const card = document.createElement('div');
+  
+  let cardClass = 'coin';
+  if(data.isUltraGolden) cardClass += ' ultra-golden';
+  else if(data.isGolden) cardClass += ' golden';
+  
+  card.className = cardClass;
+  card.setAttribute('data-symbol', data.symbol);
+  card.setAttribute('data-signal', data.signal);
+  card.setAttribute('data-golden', data.isGolden);
+  card.setAttribute('data-ultra-golden', data.isUltraGolden);
+  
+  // Get winrate data
+  const winrateData = getSymbolWinrate(data.symbol);
+  const winratePercent = winrateData.avgWinRate;
+  
+  let winrateClass = 'new';
+  let winrateLabel = 'NEW';
+  
+  if(winrateData.totalTrades >= 3) {
+    if(winratePercent >= 80) {
+      winrateClass = 'excellent';
+      winrateLabel = 'EXCELLENT';
+    } else if(winratePercent >= 70) {
+      winrateClass = 'good';
+      winrateLabel = 'GOOD';
+    } else if(winratePercent >= 50) {
+      winrateClass = 'average';
+      winrateLabel = 'AVERAGE';
+    } else {
+      winrateClass = 'poor';
+      winrateLabel = 'POOR';
+    }
+  }
+  
+  card.setAttribute('data-winrate', winratePercent.toFixed(0));
+  
+  const riskLevel = data.accuracy > 85 ? 'LOW' : (data.accuracy > 75 ? 'MED' : 'HIGH');
+  const riskClass = riskLevel.toLowerCase();
+  
+  // Enhanced market condition indicator
+  let marketCondition = '';
+  if(data.structure.trend === 'strong_uptrend' || data.structure.trend === 'strong_downtrend') {
+    marketCondition = `<div class="market-condition trending">STRONG ${data.structure.trend.split('_')[1].toUpperCase()}</div>`;
+  } else if(data.structure.trend === 'trending') {
+    marketCondition = `<div class="market-condition trending">TRENDING</div>`;
+  } else if(data.structure.breakoutPotential === 'very_high') {
+    marketCondition = `<div class="market-condition volatile">BREAKOUT SETUP</div>`;
+  } else if(data.structure.trend === 'sideways') {
+    marketCondition = `<div class="market-condition sideways">SIDEWAYS</div>`;
+  }
+  
+  // Enhanced ADX indicator
+  const adxClass = data.structure.adxValue > 40 ? 'adx-strong' : (data.structure.adxValue > 25 ? 'adx-moderate' : 'adx-weak');
+  const adxIndicator = `<span class="adx-indicator ${adxClass}">ADX: ${data.structure.adxValue.toFixed(1)}</span>`;
+  
+  // Enhanced confluence meter
+  const maxConfluence = 15;
+  const confluenceBars = Array.from({length: maxConfluence}, (_, i) => {
+    let barClass = 'confluence-bar';
+    if(i < data.confluenceCount) barClass += ' active';
+    else if(i < data.confluenceCount + 2) barClass += ' partial';
+    return `<div class="${barClass}"></div>`;
+  }).join('');
+  
+  // Risk level indicator
+  const riskIndicatorClass = data.riskLevel === 'extreme' ? 'extreme' : 
+                            (data.riskLevel === 'high' ? 'high' : 
+                            (data.riskLevel === 'medium' ? 'medium' : 'low'));
+  
+  card.innerHTML = `
+    <div style="display:flex;justify-content:space-between;align-items:center">
+      <strong>${data.symbol} ${data.isUltraGolden ? '⭐⭐' : (data.isGolden ? '⭐' : '')}</strong>
+      <div style="display:flex;align-items:center;gap:8px">
+        <div class="winrate-display">
+          <div class="winrate-circle ${winrateClass}">${winrateData.totalTrades >= 3 ? winratePercent.toFixed(0) + '%' : 'NEW'}</div>
+          <div class="winrate-stats">
+            <div class="winrate-badge ${winrateClass}">${winrateLabel}</div>
+            <div class="small">${winrateData.totalTrades} trades</div>
+          </div>
+        </div>
+        <span class="risk-${riskClass}">${riskLevel}</span>
+        <span class="pill ${data.isUltraGolden ? 'ultra-golden' : (data.isGolden ? 'golden' : data.signal)}">${data.isUltraGolden ? 'ULTRA GOLDEN' : (data.isGolden ? 'GOLDEN' : data.signal.toUpperCase())}</span>
+        <span class="btc-bias ${data.btcBias.bias}">${data.btcBias.bias.toUpperCase()}</span>
+      </div>
+    </div>
+    
+    <div class="small">
+      Entry: ${fmt(data.entryPrice)} • Score: <span class="golden-score">${data.score}</span> • Acc: ${data.accuracy}%
+      <span class="risk-level-indicator ${riskIndicatorClass}"></span>
+      Risk: ${data.riskLevel.toUpperCase()}
+    </div>
+    
+    <div class="signal-desc">
+      SL: ${fmt(data.sl)} • TP1: ${fmt(data.tp1)} • TP2: ${fmt(data.tp2)} • TP3: ${fmt(data.tp3)}
+    </div>
+    
+    <div style="display:flex;justify-content:space-between;align-items:center;margin:4px 0">
+      <div class="small muted">
+        Confluence: ${data.confluenceCount}/15 ${adxIndicator}
+      </div>
+      <div class="confluence-meter">${confluenceBars}</div>
+    </div>
+    
+    ${marketCondition}
+    
+    <div class="small muted" style="margin-top:4px">
+      BTC: ${data.btcBias.strength.toUpperCase()} ${data.btcBias.bias.toUpperCase()} (${data.btcBias.score}) • Golden: ${data.goldenCount}/6 • Vol: ${data.structure.volume.toUpperCase()}
+    </div>
+    
+    ${data.goldenSignals.length > 0 ? `
+    <div class="small" style="margin-top:4px">
+      <strong class="golden-indicator">Golden Signals:</strong><br>
+      ${data.goldenSignals.map(s => `<span class="pattern-badge ${data.isUltraGolden ? 'ultra-golden-pattern' : 'golden-pattern'}">${s}</span>`).join('')}
+    </div>
+    ` : ''}
+    
+    <div class="small muted" style="margin-top:4px">
+      <strong>Confluence:</strong> ${data.confluence.join(', ')}
+    </div>
+    
+    <div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap">
+      <span class="link view-chart" data-symbol="${data.symbol}">📊 Chart</span>
+      <span class="link view-details" data-symbol="${data.symbol}">📋 Details</span>
+      <a class="link" href="https://www.tradingview.com/chart/?symbol=BINANCE:${data.symbol}" target="_blank">📈 TradingView</a>
+      <a class="link" href="https://www.binance.com/en/futures/${data.symbol}" target="_blank">🔗 Binance</a>
+      <span class="link simulate-trade" data-symbol="${data.symbol}" data-signal="${data.signal}">🎯 Simulate</span>
+    </div>
+    
+    <div class="keterangan-inline" style="display:none"></div>
+  `;
+  
+  container.appendChild(card);
+  
+  // Event listeners
+  card.querySelector('.view-chart').onclick = () => {
+    updateChart(data);
+    DOM('#chartInfo').innerText = `${data.symbol} • ${data.timeframe.toUpperCase()} • ${data.signal.toUpperCase()} ${data.isUltraGolden ? '⭐⭐' : (data.isGolden ? '⭐' : '')}`;
+    DOM('#analysis').innerText = `Score: ${data.score} • Accuracy: ${data.accuracy}% • Golden: ${data.isUltraGolden ? 'ULTRA' : (data.isGolden ? 'YES' : 'NO')} • Confluence: ${data.confluenceCount} • Risk: ${data.riskLevel.toUpperCase()}`;
+  };
+  
+  card.querySelector('.view-details').onclick = () => {
+    toggleAdvancedDetails(data.symbol, card.querySelector('.keterangan-inline'));
+  };
+  
+  card.querySelector('.simulate-trade').onclick = () => {
+    simulateTrade(data.symbol, data.signal, data.entryPrice);
+  };
+}
+
+function simulateTrade(symbol, signal, entryPrice) {
+  const result = Math.random() > 0.3 ? 'win' : 'loss'; // 70% win rate simulation
+  const exitPrice = signal === 'long' ? 
+    entryPrice * (result === 'win' ? 1.02 : 0.99) :
+    entryPrice * (result === 'win' ? 0.98 : 1.01);
+  
+  updateWinrateData(symbol, result, entryPrice, exitPrice, signal);
+  
+  showNotification(
+    `${symbol} simulated ${result.toUpperCase()}: ${signal.toUpperCase()} from ${fmt(entryPrice)} to ${fmt(exitPrice)}`,
+    result === 'win' ? 'tp' : 'sl'
+  );
+  
+  // Update the card display
+  const existingCard = document.querySelector(`[data-symbol="${symbol}"]`);
+  if(existingCard) {
+    existingCard.remove();
+    const data = storeBySymbol.get(symbol);
+    if(data) {
+      renderAdvancedSignalCard(data);
+    }
+  }
+  
+  updateAdvancedKPIs();
+  updateWinratePieChart();
+}
+
+function toggleAdvancedDetails(symbol, container) {
+  const data = storeBySymbol.get(symbol);
+  if(!data) return;
+  
+  if(container.style.display === 'none') {
+    const winrateData = getSymbolWinrate(symbol);
+    const rrr1 = Math.abs(data.tp1 - data.entryPrice) / Math.abs(data.entryPrice - data.sl);
+    const rrr2 = Math.abs(data.tp2 - data.entryPrice) / Math.abs(data.entryPrice - data.sl);
+    const rrr3 = Math.abs(data.tp3 - data.entryPrice) / Math.abs(data.entryPrice - data.sl);
+    
+    container.innerHTML = `
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+        <strong>Enhanced Analysis - ${symbol} ${data.isUltraGolden ? '⭐⭐' : (data.isGolden ? '⭐' : '')}</strong>
+        <button class="copy-btn" onclick="copyAdvancedToClipboard('${symbol}')">📋 Copy</button>
+      </div>
+      <div class="hr"></div>
+      
+      <div class="small">
+        <div><strong>Signal Type:</strong> ${data.isUltraGolden ? 'ULTRA GOLDEN' : (data.isGolden ? 'GOLDEN' : 'STANDARD')}</div>
+        <div><strong>Golden Patterns:</strong> ${data.goldenCount}/6</div>
+        <div><strong>Confluence Score:</strong> ${data.confluenceCount}/15</div>
+        <div><strong>Market Structure:</strong> ${data.structure.trend.toUpperCase()} (${data.structure.strength})</div>
+        <div><strong>ADX:</strong> ${data.structure.adxValue.toFixed(1)} (${data.structure.adxValue > 25 ? 'Trending' : 'Sideways'})</div>
+        <div><strong>Volatility:</strong> ${data.structure.volatility.toUpperCase()}</div>
+        <div><strong>Volume:</strong> ${data.structure.volume.toUpperCase()}</div>
+        <div><strong>Breakout Potential:</strong> ${data.structure.breakoutPotential.toUpperCase()}</div>
+      </div>
+      
+      <div class="hr"></div>
+      <div class="small">
+        <div><strong>Winrate Performance:</strong></div>
+        <div>Total Trades: ${winrateData.totalTrades}</div>
+        <div>Win Rate: ${winrateData.avgWinRate.toFixed(1)}%</div>
+        <div>Total PnL: ${winrateData.totalPnL.toFixed(2)}%</div>
+        <div>Wins: ${winrateData.wins} | Losses: ${winrateData.losses}</div>
+      </div>
+      
+      <div class="hr"></div>
+      <div class="small">
+        <div><strong>BTC Analysis:</strong> ${data.btcBias.strength.toUpperCase()} ${data.btcBias.bias.toUpperCase()} (Score: ${data.btcBias.score})</div>
+        <div><strong>BTC Patterns:</strong> ${data.btcBias.goldenPatterns.join(', ') || 'None'}</div>
+        <div><strong>BTC Signals:</strong> ${data.btcBias.signals.join(', ')}</div>
+        <div><strong>RSI:</strong> ${data.rsi14[data.rsi14.length-1]?.toFixed(1) || 'N/A'}</div>
+        <div><strong>Stoch K:</strong> ${data.stoch.K[data.stoch.K.length-1]?.toFixed(1) || 'N/A'}</div>
+      </div>
+      
+      ${data.goldenSignals.length > 0 ? `
+      <div class="hr"></div>
+      <div class="small">
+        <strong class="golden-indicator">Detected Golden Patterns:</strong><br>
+        ${data.goldenSignals.map(s => `<span class="pattern-badge ${data.isUltraGolden ? 'ultra-golden-pattern' : 'golden-pattern'}">${s}</span>`).join(' ')}
+      </div>
+      ` : ''}
+      
+      <div class="hr"></div>
+      <div class="small">
+        <strong>Confluence Factors:</strong><br>
+        ${data.confluence.map(c => `<span class="badge">${c}</span>`).join(' ')}
+      </div>
+      
+      <div class="hr"></div>
+      <div class="risk-adaptive">
+        <strong>Adaptive Risk Management</strong><br>
+        <div class="small">
+          Risk Level: ${data.riskLevel.toUpperCase()}<br>
+          Risk Multiplier: ${data.riskMultiplier.toFixed(2)}x<br>
+          Reward Multiplier: ${data.rewardMultiplier.toFixed(2)}x<br>
+          Market Phase: ${data.structure.marketPhase || 'Unknown'}
+        </div>
+      </div>
+      
+      <table class="mm-table">
+        <tr><th colspan="4">Enhanced Risk Management</th></tr>
+        <tr><th>Level</th><th>Price</th><th>RRR</th><th>Notes</th></tr>
+        <tr><td>Entry</td><td>${fmt(data.entryPrice)}</td><td>-</td><td>${data.isUltraGolden ? 'Ultra Golden Entry' : (data.isGolden ? 'Golden Entry' : 'Standard Entry')}</td></tr>
+        <tr><td>SL</td><td>${fmt(data.sl)}</td><td>-</td><td>Adaptive stop loss</td></tr>
+        <tr><td>TP1</td><td>${fmt(data.tp1)}</td><td>${rrr1.toFixed(2)}</td><td>First target (Adaptive)</td></tr>
+        <tr><td>TP2</td><td>${fmt(data.tp2)}</td><td>${rrr2.toFixed(2)}</td><td>Main target (Adaptive)</td></tr>
+        <tr><td>TP3</td><td>${fmt(data.tp3)}</td><td>${rrr3.toFixed(2)}</td><td>Extended target (Adaptive)</td></tr>
+      </table>
+    `;
+    container.style.display = 'block';
+  } else {
+    container.style.display = 'none';
+  }
+}
+
+function copyAdvancedToClipboard(symbol) {
+  const data = storeBySymbol.get(symbol);
+  if(!data) return;
+  
+  const winrateData = getSymbolWinrate(symbol);
+  
+  const text = `
+${symbol} Enhanced Golden Analysis ${data.isUltraGolden ? '⭐⭐ ULTRA GOLDEN' : (data.isGolden ? '⭐ GOLDEN' : '')}
+
+Signal: ${data.signal.toUpperCase()}
+Type: ${data.isUltraGolden ? 'ULTRA GOLDEN' : (data.isGolden ? 'GOLDEN' : 'STANDARD')}
+Score: ${data.score}
+Accuracy: ${data.accuracy}%
+Confluence: ${data.confluenceCount}/15
+
+Entry: ${fmt(data.entryPrice)}
+SL: ${fmt(data.sl)}
+TP1: ${fmt(data.tp1)}
+TP2: ${fmt(data.tp2)}
+TP3: ${fmt(data.tp3)}
+
+Winrate Performance:
+- Total Trades: ${winrateData.totalTrades}
+- Win Rate: ${winrateData.avgWinRate.toFixed(1)}%
+- Total PnL: ${winrateData.totalPnL.toFixed(2)}%
+
+Golden Patterns (${data.goldenCount}/6):
+${data.goldenSignals.join(', ')}
+
+Market Structure:
+- Trend: ${data.structure.trend.toUpperCase()}
+- ADX: ${data.structure.adxValue.toFixed(1)}
+- Volatility: ${data.structure.volatility.toUpperCase()}
+- Volume: ${data.structure.volume.toUpperCase()}
+- Breakout Potential: ${data.structure.breakoutPotential.toUpperCase()}
+
+Adaptive Risk Management:
+- Risk Level: ${data.riskLevel.toUpperCase()}
+- Risk Multiplier: ${data.riskMultiplier.toFixed(2)}x
+- Reward Multiplier: ${data.rewardMultiplier.toFixed(2)}x
+
+BTC Analysis:
+- Bias: ${data.btcBias.strength.toUpperCase()} ${data.btcBias.bias.toUpperCase()}
+- Score: ${data.btcBias.score}
+- Patterns: ${data.btcBias.goldenPatterns.join(', ')}
+
+Confluence Factors:
+${data.confluence.join(', ')}
+
+Technical Indicators:
+${data.usedIndicators.join(', ')}
+
+Links:
+- TradingView: https://www.tradingview.com/chart/?symbol=BINANCE:${symbol}
+- Binance: https://www.binance.com/en/futures/${symbol}
+  `.trim();
+  
+  navigator.clipboard.writeText(text).then(() => {
+    showNotification('Enhanced analysis copied to clipboard!', 'success');
+  }).catch(() => {
+    showNotification('Copy failed', 'error');
+  });
+}
+
+function updateAdvancedKPIs() {
+  const kpis = DOM('#kpis');
+  if(!kpis) return;
+  
+  const total = storeBySymbol.size;
+  const longSignals = Array.from(storeBySymbol.values()).filter(d => d.signal === 'long').length;
+  const shortSignals = Array.from(storeBySymbol.values()).filter(d => d.signal === 'short').length;
+  const goldenSignals = Array.from(storeBySymbol.values()).filter(d => d.isGolden).length;
+  const ultraGoldenSignals = Array.from(storeBySymbol.values()).filter(d => d.isUltraGolden).length;
+  const avgAccuracy = total > 0 ? 
+    Array.from(storeBySymbol.values()).reduce((sum, d) => sum + d.accuracy, 0) / total : 0;
+  const avgConfluence = total > 0 ?
+    Array.from(storeBySymbol.values()).reduce((sum, d) => sum + d.confluenceCount, 0) / total : 0;
+  
+  // Calculate overall winrate
+  const winrates = getWinrateData();
+  const allSymbols = Object.keys(winrates);
+  let totalTrades = 0, totalWins = 0;
+  
+  allSymbols.forEach(symbol => {
+    totalTrades += winrates[symbol].totalTrades;
+    totalWins += winrates[symbol].wins;
+  });
+  
+  const overallWinrate = totalTrades > 0 ? (totalWins / totalTrades) * 100 : 0;
+  
+  kpis.innerHTML = `
+    <div class="box">Total: ${total}</div>
+    <div class="box">Long: ${longSignals}</div>
+    <div class="box">Short: ${shortSignals}</div>
+    <div class="box golden-indicator">Golden: ${goldenSignals}</div>
+    <div class="box golden-indicator">Ultra: ${ultraGoldenSignals}</div>
+    <div class="box">Avg Acc: ${avgAccuracy.toFixed(1)}%</div>
+    <div class="box">Avg Conf: ${avgConfluence.toFixed(1)}</div>
+    <div class="box">Winrate: ${overallWinrate.toFixed(1)}%</div>
+  `;
+}
+
+function updateGoldenPieChart() {
+  const canvas = DOM('#goldenPie');
+  const legend = DOM('#goldenLegend');
+  if(!canvas) return;
+  
+  const ctx = canvas.getContext('2d');
+  const signals = Array.from(storeBySymbol.values());
+  
+  if(signals.length === 0) {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    if(legend) legend.innerHTML = '<div class="muted">No data</div>';
+    return;
+  }
+  
+  const ultraGoldenCount = signals.filter(s => s.isUltraGolden).length;
+  const goldenCount = signals.filter(s => s.isGolden && !s.isUltraGolden).length;
+  const standardCount = signals.filter(s => !s.isGolden).length;
+  const total = signals.length;
+  
+  const centerX = canvas.width / 2;
+  const centerY = canvas.height / 2;
+  const radius = Math.min(centerX, centerY) - 10;
+  
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  
+  // Draw pie slices
+  let startAngle = -Math.PI / 2;
+  
+  if(ultraGoldenCount > 0) {
+    const angle = (ultraGoldenCount / total) * 2 * Math.PI;
+    ctx.beginPath();
+    ctx.moveTo(centerX, centerY);
+    ctx.arc(centerX, centerY, radius, startAngle, startAngle + angle);
+    ctx.closePath();
+    ctx.fillStyle = '#ffd700';
+    ctx.fill();
+    
+    // Add golden glow
+    ctx.beginPath();
+    ctx.arc(centerX, centerY, radius + 3, startAngle, startAngle + angle);
+    ctx.strokeStyle = '#ffd700';
+    ctx.lineWidth = 6;
+    ctx.stroke();
+    
+    startAngle += angle;
+  }
+  
+  if(goldenCount > 0) {
+    const angle = (goldenCount / total) * 2 * Math.PI;
+    ctx.beginPath();
+    ctx.moveTo(centerX, centerY);
+    ctx.arc(centerX, centerY, radius, startAngle, startAngle + angle);
+    ctx.closePath();
+    ctx.fillStyle = '#f59e0b';
+    ctx.fill();
+    startAngle += angle;
+  }
+  
+  if(standardCount > 0) {
+    const angle = (standardCount / total) * 2 * Math.PI;
+    ctx.beginPath();
+    ctx.moveTo(centerX, centerY);
+    ctx.arc(centerX, centerY, radius, startAngle, startAngle + angle);
+    ctx.closePath();
+    ctx.fillStyle = '#6b7280';
+    ctx.fill();
+  }
+  
+  // Update legend
+  if(legend) {
+    legend.innerHTML = `
+      <div style="display:flex;align-items:center;gap:8px;margin-bottom:4px">
+        <div style="width:12px;height:12px;background:#ffd700;border-radius:2px;box-shadow:0 0 4px #ffd700"></div>
+        <span class="golden-indicator">Ultra Golden: ${ultraGoldenCount} (${(ultraGoldenCount/total*100).toFixed(1)}%)</span>
+      </div>
+      <div style="display:flex;align-items:center;gap:8px;margin-bottom:4px">
+        <div style="width:12px;height:12px;background:#f59e0b;border-radius:2px"></div>
+        <span class="golden-indicator">Golden: ${goldenCount} (${(goldenCount/total*100).toFixed(1)}%)</span>
+      </div>
+      <div style="display:flex;align-items:center;gap:8px">
+        <div style="width:12px;height:12px;background:#6b7280;border-radius:2px"></div>
+        <span>Standard: ${standardCount} (${(standardCount/total*100).toFixed(1)}%)</span>
+      </div>
+    `;
+  }
+}
+
+function updateWinratePieChart() {
+  const canvas = DOM('#winratePie');
+  const legend = DOM('#winrateLegend');
+  if(!canvas) return;
+  
+  const ctx = canvas.getContext('2d');
+  const winrates = getWinrateData();
+  const symbols = Object.keys(winrates).filter(s => winrates[s].totalTrades >= 3);
+  
+  if(symbols.length === 0) {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    if(legend) legend.innerHTML = '<div class="muted">No winrate data</div>';
+    return;
+  }
+  
+  const excellent = symbols.filter(s => winrates[s].avgWinRate >= 80).length;
+  const good = symbols.filter(s => winrates[s].avgWinRate >= 70 && winrates[s].avgWinRate < 80).length;
+  const average = symbols.filter(s => winrates[s].avgWinRate >= 50 && winrates[s].avgWinRate < 70).length;
+  const poor = symbols.filter(s => winrates[s].avgWinRate < 50).length;
+  const total = symbols.length;
+  
+  const centerX = canvas.width / 2;
+  const centerY = canvas.height / 2;
+  const radius = Math.min(centerX, centerY) - 10;
+  
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  
+  let startAngle = -Math.PI / 2;
+  
+  // Excellent (Green)
+  if(excellent > 0) {
+    const angle = (excellent / total) * 2 * Math.PI;
+    ctx.beginPath();
+    ctx.moveTo(centerX, centerY);
+    ctx.arc(centerX, centerY, radius, startAngle, startAngle + angle);
+    ctx.closePath();
+    ctx.fillStyle = '#22c55e';
+    ctx.fill();
+    startAngle += angle;
+  }
+  
+  // Good (Blue)
+  if(good > 0) {
+    const angle = (good / total) * 2 * Math.PI;
+    ctx.beginPath();
+    ctx.moveTo(centerX, centerY);
+    ctx.arc(centerX, centerY, radius, startAngle, startAngle + angle);
+    ctx.closePath();
+    ctx.fillStyle = '#3b82f6';
+    ctx.fill();
+    startAngle += angle;
+  }
+  
+  // Average (Orange)
+  if(average > 0) {
+    const angle = (average / total) * 2 * Math.PI;
+    ctx.beginPath();
+    ctx.moveTo(centerX, centerY);
+    ctx.arc(centerX, centerY, radius, startAngle, startAngle + angle);
+    ctx.closePath();
+    ctx.fillStyle = '#f59e0b';
+    ctx.fill();
+    startAngle += angle;
+  }
+  
+  // Poor (Red)
+  if(poor > 0) {
+    const angle = (poor / total) * 2 * Math.PI;
+    ctx.beginPath();
+    ctx.moveTo(centerX, centerY);
+    ctx.arc(centerX, centerY, radius, startAngle, startAngle + angle);
+    ctx.closePath();
+    ctx.fillStyle = '#ef4444';
+    ctx.fill();
+  }
+  
+  // Update legend
+  if(legend) {
+    legend.innerHTML = `
+      <div style="display:flex;align-items:center;gap:8px;margin-bottom:4px">
+        <div style="width:12px;height:12px;background:#22c55e;border-radius:2px"></div>
+        <span>Excellent (≥80%): ${excellent}</span>
+      </div>
+      <div style="display:flex;align-items:center;gap:8px;margin-bottom:4px">
+        <div style="width:12px;height:12px;background:#3b82f6;border-radius:2px"></div>
+        <span>Good (70-79%): ${good}</span>
+      </div>
+      <div style="display:flex;align-items:center;gap:8px;margin-bottom:4px">
+        <div style="width:12px;height:12px;background:#f59e0b;border-radius:2px"></div>
+        <span>Average (50-69%): ${average}</span>
+      </div>
+      <div style="display:flex;align-items:center;gap:8px">
+        <div style="width:12px;height:12px;background:#ef4444;border-radius:2px"></div>
+        <span>Poor (<50%): ${poor}</span>
+      </div>
+    `;
+  }
+}
+
+function showNotification(message, type = 'info') {
+  const container = DOM('#notifLayer');
+  if(!container) return;
+  
+  const notif = document.createElement('div');
+  notif.className = `notify ${type}`;
+  notif.textContent = message;
+  container.appendChild(notif);
+  
+  // Play sound for golden signals
+  if(type === 'golden' || type === 'ultra-golden') {
+    const audio = DOM('#alarmBeep');
+    if(audio) audio.play().catch(() => {});
+  }
+  
+  setTimeout(() => {
+    notif.remove();
+  }, 6000);
+}
+
+function applyAdvancedFilters() {
+  const signalFilter = DOM('#signalFilter').value;
+  const searchTerm = DOM('#searchCoin').value.toLowerCase();
+  
+  document.querySelectorAll('.coin').forEach(card => {
+    const symbol = card.getAttribute('data-symbol').toLowerCase();
+    const signal = card.getAttribute('data-signal');
+    const isGolden = card.getAttribute('data-golden') === 'true';
+    const isUltraGolden = card.getAttribute('data-ultra-golden') === 'true';
+    const winrate = parseFloat(card.getAttribute('data-winrate')) || 0;
+    
+    let show = true;
+    
+    if(signalFilter === 'ultra-golden' && !isUltraGolden) show = false;
+    else if(signalFilter === 'golden' && !isGolden) show = false;
+    else if(signalFilter === 'high-winrate' && winrate < 70) show = false;
+    else if(signalFilter !== 'all' && signalFilter !== 'golden' && signalFilter !== 'ultra-golden' && signalFilter !== 'high-winrate' && signal !== signalFilter) show = false;
+    
+    if(searchTerm && !symbol.includes(searchTerm)) show = false;
+    
+    card.style.display = show ? 'block' : 'none';
+  });
+}
+
+/* -------------------- Main Scanning Logic -------------------- */
+async function startAdvancedScan() {
+  if(isScanning) return;
+  
+  try {
+    isScanning = true;
+    DOM('#startBtn').disabled = true;
+    logLine('Starting enhanced golden pattern analysis...', 'active');
+    
+    // Clear previous results
+    DOM('#list').innerHTML = '';
+    storeBySymbol.clear();
+    signals.clear();
+    
+    const primaryTf = DOM('#primaryTf').value;
+    const confirmTf = DOM('#confirmTf').value;
+    const topN = parseInt(DOM('#topN').value) || 50;
+    
+    // Fetch top symbols
+    logLine('Fetching market data...');
+    const tickerResponse = await fetch('https://fapi.binance.com/fapi/v1/ticker/24hr');
+    if(!tickerResponse.ok) throw new Error('Failed to fetch tickers');
+    
+    const tickers = await tickerResponse.json();
+    const usdtPairs = tickers
+      .filter(t => t.symbol.endsWith('USDT') && parseFloat(t.quoteVolume) > 15000000)
+      .sort((a, b) => parseFloat(b.quoteVolume) - parseFloat(a.quoteVolume))
+      .slice(0, topN);
+    
+    logLine(`Analyzing ${usdtPairs.length} symbols for enhanced golden patterns...`);
+    
+    let processed = 0;
+    let goldenFound = 0;
+    let ultraGoldenFound = 0;
+    
+    for(const ticker of usdtPairs) {
+      if(!isScanning) break;
+      
+      try {
+        const symbol = ticker.symbol;
+        logLine(`Analyzing ${symbol} (${++processed}/${usdtPairs.length})`);
+        
+        // Analyze primary timeframe
+        const analysis = await analyzeSymbolAdvanced(symbol, primaryTf);
+        
+        if(!analysis) continue;
+        
+        // Multi-timeframe confirmation if enabled
+        if(confirmTf !== 'none') {
+          const confirmAnalysis = await analyzeSymbolAdvanced(symbol, confirmTf);
+          if(!confirmAnalysis || confirmAnalysis.signal !== analysis.signal) {
+            continue; // Skip if confirmation timeframe doesn't agree
+          }
+          
+          // Boost score if both timeframes are golden
+          if(confirmAnalysis.isGolden && analysis.isGolden) {
+            analysis.score *= 1.4;
+            analysis.accuracy += 12;
+            analysis.goldenSignals.push('Multi-TF Confirmation');
+          }
+        }
+        
+        storeBySymbol.set(symbol, analysis);
+        signals.set(symbol, {state: 'waiting'});
+        renderAdvancedSignalCard(analysis);
+        updateAdvancedKPIs();
+        updateGoldenPieChart();
+        updateWinratePieChart();
+        
+        if(analysis.isUltraGolden) {
+          ultraGoldenFound++;
+          showNotification(`⭐⭐ ULTRA GOLDEN: ${symbol} ${analysis.signal.toUpperCase()}!`, 'ultra-golden');
+        } else if(analysis.isGolden) {
+          goldenFound++;
+          showNotification(`⭐ GOLDEN SIGNAL: ${symbol} ${analysis.signal.toUpperCase()}!`, 'golden');
+        }
+        
+        // Rate limiting
+        await new Promise(resolve => setTimeout(resolve, 150));
+        
+      } catch(e) {
+        logLine(`Error analyzing ${ticker.symbol}: ${e.message}`, 'error');
+      }
+    }
+    
+    logLine(`Enhanced analysis complete. Found ${storeBySymbol.size} signals (${goldenFound} golden, ${ultraGoldenFound} ultra golden).`);
+    
+    // Update BTC analysis display
+    updateBTCAnalysisDisplay();
+    
+  } catch(e) {
+    logLine(`Scan error: ${e.message}`, 'error');
+  } finally {
+    isScanning = false;
+    DOM('#startBtn').disabled = false;
+    const indicator = DOM('#statusIndicator');
+    if(indicator) indicator.className = 'status-indicator idle';
+  }
+}
+
+async function updateBTCAnalysisDisplay() {
+  try {
+    const btcAnalysis = await getAdvancedBTCAnalysis('1h');
+    const btcDisplay = DOM('#btcAnalysis');
+    
+    if(btcDisplay) {
+      btcDisplay.innerHTML = `
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+          <strong>Enhanced BTC Market Analysis</strong>
+          <span class="btc-bias ${btcAnalysis.bias}">${btcAnalysis.strength.toUpperCase()} ${btcAnalysis.bias.toUpperCase()}</span>
+        </div>
+        
+        <div class="small">
+          <div><strong>Price:</strong> $${fmt(btcAnalysis.price, 2)}</div>
+          <div><strong>Score:</strong> ${btcAnalysis.score}</div>
+          <div><strong>RSI:</strong> ${btcAnalysis.rsi?.toFixed(1) || 'N/A'}</div>
+          <div><strong>ADX:</strong> ${btcAnalysis.adx?.toFixed(1) || 'N/A'}</div>
+          <div><strong>Structure:</strong> ${btcAnalysis.structure.trend.toUpperCase()}</div>
+          <div><strong>Confluence:</strong> ${btcAnalysis.confluence}</div>
+          <div><strong>VWAP Dev:</strong> ${btcAnalysis.vwapDeviation?.toFixed(2) || 'N/A'}%</div>
+          <div><strong>BB Width:</strong> ${(btcAnalysis.bbWidth * 100)?.toFixed(2) || 'N/A'}%</div>
+        </div>
+        
+        ${btcAnalysis.goldenPatterns.length > 0 ? `
+        <div class="hr"></div>
+        <div class="small">
+          <strong class="golden-indicator">BTC Golden Patterns:</strong><br>
+          ${btcAnalysis.goldenPatterns.map(p => `<span class="pattern-badge golden-pattern">${p}</span>`).join('')}
+        </div>
+        ` : ''}
+        
+        <div class="hr"></div>
+        <div class="small muted">
+          <strong>Signals:</strong> ${btcAnalysis.signals.join(', ')}
+        </div>
+      `;
+    }
+  } catch(e) {
+    logLine('BTC analysis display error: ' + e.message, 'error');
+  }
+}
+
+function stopScan() {
+  isScanning = false;
+  if(autoMonitorInterval) {
+    clearInterval(autoMonitorInterval);
+    autoMonitorInterval = null;
+  }
+  logLine('Enhanced scan stopped');
+  DOM('#startBtn').disabled = false;
+}
+
+/* -------------------- Event Listeners -------------------- */
+function initAdvancedEventListeners() {
+  DOM('#startBtn').addEventListener('click', startAdvancedScan);
+  DOM('#stopBtn').addEventListener('click', stopScan);
+  
+  DOM('#clearHistBtn').addEventListener('click', () => {
+    if(confirm('Clear all history?')) {
+      localStorage.removeItem(HIST_KEY);
+      showNotification('History cleared');
+    }
+  });
+  
+  DOM('#winrateResetBtn').addEventListener('click', resetAllWinrates);
+  
+  DOM('#exportBtn').addEventListener('click', () => {
+    const data = {
+      history: getHistory(),
+      signals: Array.from(storeBySymbol.entries()),
+      winrates: getWinrateData(),
+      btcAnalysis: null, // Will be populated
+      timestamp: new Date().toISOString(),
+      version: 'v6_enhanced_golden_winrate'
+    };
+    
+    const blob = new Blob([JSON.stringify(data, null, 2)], {type: 'application/json'});
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `zain-enhanced-golden-analysis-${new Date().toISOString().split('T')[0]}.json`;
+    a.click();
+    URL.revokeObjectURL(url);
+  });
+  
+  DOM('#btcAnalysisBtn').addEventListener('click', updateBTCAnalysisDisplay);
+  
+  DOM('#signalFilter').addEventListener('change', applyAdvancedFilters);
+  DOM('#searchCoin').addEventListener('input', applyAdvancedFilters);
+  
+  // Fullscreen chart
+  DOM('#fullscreenBtn').addEventListener('click', () => {
+    const container = DOM('#chartContainer');
+    container.classList.add('fullscreen');
+    DOM('#fullscreenBtn').style.display = 'none';
+    DOM('#closeFullscreenBtn').style.display = 'block';
+  });
+  
+  DOM('#closeFullscreenBtn').addEventListener('click', () => {
+    const container = DOM('#chartContainer');
+    container.classList.remove('fullscreen');
+    DOM('#fullscreenBtn').style.display = 'block';
+    DOM('#closeFullscreenBtn').style.display = 'none';
+  });
+  
+  // Escape key to close fullscreen
+  document.addEventListener('keydown', (e) => {
+    if(e.key === 'Escape') {
+      const container = DOM('#chartContainer');
+      if(container.classList.contains('fullscreen')) {
+        container.classList.remove('fullscreen');
+        DOM('#fullscreenBtn').style.display = 'block';
+        DOM('#closeFullscreenBtn').style.display = 'none';
+      }
+    }
+  });
+}
+
+// Global functions for copy buttons
+window.copyAdvancedToClipboard = copyAdvancedToClipboard;
+
+/* -------------------- Initialization -------------------- */
+function initAdvanced() {
+  try {
+    logLine('Initializing Enhanced Golden Pattern Analyzer v6...');
+    
+    initCharts();
+    initAdvancedEventListeners();
+    loadScrib();
+    updateAdvancedKPIs();
+    updateGoldenPieChart();
+    updateWinratePieChart();
+    updateBTCAnalysisDisplay();
+    
+    logLine('Enhanced system ready for golden pattern analysis with winrate tracking');
+    
+    // Set status to ready
+    const indicator = DOM('#statusIndicator');
+    const statusText = DOM('#statusText');
+    if(indicator && statusText) {
+      indicator.className = 'status-indicator idle';
+      statusText.innerText = 'Ready for Enhanced Analysis';
+    }
+    
+  } catch(e) {
+    logLine(`Initialization error: ${e.message}`, 'error');
+  }
+}
+
+// Start when DOM is loaded
+if(document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', initAdvanced);
+} else {
+  initAdvanced();
+}
+
+} catch(e) {
+  console.error('Fatal error:', e);
+  const log = document.getElementById('log');
+  if(log) log.innerText += `FATAL ERROR: ${e.message}\n`;
+}
+</script>
+</body>
+</html>
